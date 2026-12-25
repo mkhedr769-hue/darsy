@@ -7,18 +7,18 @@
   <meta name="description" content="Darsy (منصة درسي): نظام حضور وغياب بالـ QR، وإشعارات واتساب لولي الأمر، وتقارير حضور لحظية وفيديوهات شرح — بيانات مشتركة بين كل الأجهزة." />
   <meta name="keywords" content="منصة درسي, درسي, حضور وغياب, نظام حضور وغياب, غياب بالـ QR, إشعارات واتساب, متابعة غياب الطلاب, Darsy" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://mkhedr769-hue.github.io/darsy/" />
+  <link rel="canonical" href="https://darsy.surge.sh/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Darsy — منصة درسي" />
   <meta property="og:title" content="Darsy | منصة درسي — حضور وغياب بالـ QR وإشعارات واتساب" />
   <meta property="og:description" content="منصة درسي (Darsy): تسجيل حضور وغياب بالـ QR، وإشعار واتساب لولي الأمر، وتقارير لحظية للمدرس." />
-  <meta property="og:url" content="https://mkhedr769-hue.github.io/darsy/" />
+  <meta property="og:url" content="https://darsy.surge.sh/" />
   <meta property="og:locale" content="ar_EG" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Darsy | منصة درسي — حضور وغياب بالـ QR وإشعارات واتساب" />
   <meta name="twitter:description" content="منصة درسي (Darsy): تسجيل حضور وغياب بالـ QR، وإشعار واتساب لولي الأمر، وتقارير لحظية للمدرس." />
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebApplication","name":"Darsy — منصة درسي","alternateName":"منصة درسي","url":"https://mkhedr769-hue.github.io/darsy/","applicationCategory":"EducationalApplication","inLanguage":"ar","description":"نظام حضور وغياب بالـ QR وإشعارات واتساب لولي الأمر مع تقارير لحظية للمدرس."}
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Darsy — منصة درسي","alternateName":"منصة درسي","url":"https://darsy.surge.sh/","applicationCategory":"EducationalApplication","inLanguage":"ar","description":"نظام حضور وغياب بالـ QR وإشعارات واتساب لولي الأمر مع تقارير لحظية للمدرس."}
   </script>
   <style>
     /* ============================================================
@@ -303,35 +303,23 @@
 
         <form id="form-gate-teacher" onsubmit="handleTeacherGateSubmit(event)">
           <div class="field">
-            <label for="gate-teacher-code">كود المدرس أو كود الإدارة (ADMIN)</label>
-            <input id="gate-teacher-code" class="input input-code ltr" type="text" placeholder="MM101" autocomplete="off" />
+            <label for="gate-teacher-code">كود المدرس أو كود الإدارة</label>
+            <input id="gate-teacher-code" class="input input-code ltr" type="text" placeholder="اكتب كود المدرس" autocomplete="off" />
           </div>
           <button type="submit" class="btn btn-primary btn-block">دخول إلى لوحة المدرس / الإدارة</button>
-          <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border); text-align:center;">
-            <div style="font-size:11.5px; color:var(--text-muted); font-weight:700;">أكواد تجريبية جاهزة (اضغط للدخول الفوري):</div>
-            <div id="gate-teacher-pills" class="pill-row"></div>
-          </div>
         </form>
 
         <form id="form-gate-student" class="hidden" onsubmit="handleStudentGateSubmit(event)">
           <div class="field">
             <label for="gate-stu-teacher-code">1️⃣ كود المدرس</label>
-            <input id="gate-stu-teacher-code" class="input input-code ltr" type="text" placeholder="MM101" autocomplete="off" />
+            <input id="gate-stu-teacher-code" class="input input-code ltr" type="text" placeholder="اكتب كود المدرس" autocomplete="off" />
           </div>
           <div class="field">
             <label for="gate-stu-code">2️⃣ كود الطالب (المكتوب أسفل الـ QR)</label>
-            <input id="gate-stu-code" class="input input-code ltr" type="text" placeholder="ST101" autocomplete="off" />
+            <input id="gate-stu-code" class="input input-code ltr" type="text" placeholder="اكتب كود الطالب" autocomplete="off" />
           </div>
           <button type="submit" class="btn btn-primary btn-block">دخول إلى حساب الطالب</button>
-          <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border); text-align:center;">
-            <div style="font-size:11.5px; color:var(--text-muted); font-weight:700;">دخول سريع كطالب (للقراءة فقط):</div>
-            <div class="pill-row">
-              <button type="button" class="pill" onclick="quickStudentLogin('MM101', 'ST101')"><strong>MM101</strong> + <strong>ST101</strong> • يوسف أحمد</button>
-              <button type="button" class="pill" onclick="quickStudentLogin('AS202', 'ST201')"><strong>AS202</strong> + <strong>ST201</strong> • كريم وليد</button>
-              <button type="button" class="pill" onclick="quickStudentLogin('TG303', 'ST301')"><strong>TG303</strong> + <strong>ST301</strong> • حبيبة ياسر</button>
-            </div>
-          </div>
-        </form>
+          </form>
       </div>
       <div class="watermark">ARGENTINY@KHEDR</div>
     </div>
@@ -344,7 +332,7 @@
         <div class="brand">
           <div class="brand-icon" style="background:linear-gradient(135deg,#f59e0b,#ea580c);">🛡️</div>
           <div>
-            <div class="brand-title">لوحة الإدارة العليا (ADMIN)</div>
+            <div class="brand-title">لوحة الإدارة العليا</div>
             <div class="brand-sub">إدارة المدرسين والأكواد والاشتراكات</div>
           </div>
         </div>
@@ -382,11 +370,6 @@
           </div>
           <div id="adm-teachers-list" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
-      </div>
-      <div class="card" style="margin-top:16px; border-color:rgba(245,158,11,0.35);">
-        <h2 style="font-size:15px; font-weight:900; margin-bottom:6px;">🧪 البيانات التجريبية</h2>
-        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">بيحمّل 3 مدرسين وطلابهم وفيديوهاتهم (نفس بيانات النسخة القديمة) عشان تجرب النظام بسرعة.</p>
-        <button type="button" class="btn btn-warning btn-block" onclick="seedDemoData(false)">تحميل / استعادة البيانات التجريبية</button>
       </div>
     </main>
     <div class="watermark">ARGENTINY@KHEDR</div>
@@ -444,7 +427,7 @@
             <div class="card">
               <h3 style="font-size:15px; font-weight:900; margin-bottom:8px;">⌨️ تحضير يدوي بكود الطالب</h3>
               <form onsubmit="handleManualCheckIn(event)" style="display:flex; gap:8px;">
-                <input id="manual-code-input" class="input ltr mono" type="text" placeholder="ST101" style="text-transform:uppercase;" />
+                <input id="manual-code-input" class="input ltr mono" type="text" placeholder="كود الطالب" style="text-transform:uppercase;" />
                 <button type="submit" class="btn btn-primary" style="flex-shrink:0;">تحضير</button>
               </form>
             </div>
@@ -594,7 +577,7 @@
           </div>
           <div style="margin:0 auto 12px; display:flex; flex-direction:column; align-items:center;">
             <div class="qr-box" id="s-profile-qr"></div>
-            <div class="mono ltr" id="s-profile-code" style="margin-top:10px; font-size:18px; font-weight:900; letter-spacing:0.14em; color:#a5b4fc;">ST101</div>
+            <div class="mono ltr" id="s-profile-code" style="margin-top:10px; font-size:18px; font-weight:900; letter-spacing:0.14em; color:#a5b4fc;">—</div>
           </div>
           <button class="btn btn-primary btn-block" onclick="openQrPrintModal(session.teacherCode, session.studentId)">🖨️ عرض / طباعة كارت الطالب</button>
         </div>
@@ -630,7 +613,7 @@
         <div id="pc-qr" style="display:inline-flex; padding:12px; background:#fff; border:2px solid #cbd5e1; border-radius:14px;"></div>
         <div id="pc-name" style="font-size:20px; font-weight:900; margin-top:12px;">--</div>
         <div id="pc-grade" style="font-size:12.5px; font-weight:700; color:#475569; margin-top:2px;">--</div>
-        <div id="pc-code" class="mono ltr" style="margin-top:10px; display:inline-block; background:#f1f5f9; border:1px solid #cbd5e1; padding:4px 14px; border-radius:999px; font-weight:900; font-size:14px;">ST101</div>
+        <div id="pc-code" class="mono ltr" style="margin-top:10px; display:inline-block; background:#f1f5f9; border:1px solid #cbd5e1; padding:4px 14px; border-radius:999px; font-weight:900; font-size:14px;">—</div>
       </div>
       <div class="no-print" style="display:flex; gap:8px; margin-top:12px;">
         <button class="btn btn-primary" style="flex:1;" onclick="window.print()">🖨️ طباعة الكارت</button>
@@ -847,43 +830,6 @@
     /* ============================================================
        4. البيانات التجريبية (نفس بيانات النسخة القديمة)
        ============================================================ */
-    function getDefaultDb() {
-      const today = todayIso();
-      return {
-        teachers: {
-          MM101: {
-            code: 'MM101', name: 'محمود موسى', subject: 'الرياضيات', center: 'سنتر النخبة', status: 'active',
-            waPresent: DEFAULT_WA_PRESENT, waAbsent: DEFAULT_WA_ABSENT,
-            students: [
-              { id: 'ST101', name: 'يوسف أحمد علي', parentPhone: '01012345678', grade: 'الصف الثالث الثانوي - أ', history: [{ date: today, status: 'present', time: '04:05 م' }], grades: [{ exam: 'امتحان الوحدة الأولى', score: '19/20' }] },
-              { id: 'ST102', name: 'مريم خالد حسن', parentPhone: '01123456789', grade: 'الصف الثالث الثانوي - أ', history: [{ date: today, status: 'absent', time: '' }], grades: [{ exam: 'امتحان الوحدة الأولى', score: '17/20' }] },
-              { id: 'ST103', name: 'عمر محمود سعيد', parentPhone: '01234567890', grade: 'الصف الثاني الثانوي - ب', history: [], grades: [{ exam: 'كويز الجبر', score: '8/10' }] },
-            ],
-            attendance: { ST101: { time: '04:05 م', date: today } },
-            videos: [{ id: 'VID-MM-1', title: 'مراجعة التفاضل والتكامل - الحصة الأولى', desc: 'ملخص القواعد الأساسية مع أمثلة امتحانات.', url: SAMPLE_MP4, progress: { ST101: { percent: 100, completed: true, updatedAt: '04:20 م' }, ST102: { percent: 42, completed: false, updatedAt: '05:00 م' } } }],
-          },
-          AS202: {
-            code: 'AS202', name: 'أحمد الصماد', subject: 'الفيزياء', center: 'سنتر المستقبل', status: 'active',
-            waPresent: DEFAULT_WA_PRESENT, waAbsent: DEFAULT_WA_ABSENT,
-            students: [
-              { id: 'ST201', name: 'كريم وليد سعد', parentPhone: '01099990002', grade: 'الصف الثالث الثانوي - فيزياء', history: [], grades: [{ exam: 'اختبار قانون أوم', score: '18/20' }] },
-              { id: 'ST202', name: 'ملك هاني فوزي', parentPhone: '01188880004', grade: 'الصف الثالث الثانوي - فيزياء', history: [], grades: [] },
-            ],
-            attendance: {},
-            videos: [{ id: 'VID-AS-1', title: 'شرح التيار الكهربي وقانون أوم', desc: 'تطبيق عملي ومسائل متدرجة.', url: SAMPLE_MP4, progress: {} }],
-          },
-          TG303: {
-            code: 'TG303', name: 'تامر جنيدي', subject: 'اللغة الإنجليزية', center: 'أكاديمية التميز', status: 'active',
-            waPresent: DEFAULT_WA_PRESENT, waAbsent: DEFAULT_WA_ABSENT,
-            students: [
-              { id: 'ST301', name: 'حبيبة ياسر نبيل', parentPhone: '01066662222', grade: 'Unit 1 - Grammar', history: [], grades: [{ exam: 'Unit 1 Quiz', score: '19/20' }] },
-            ],
-            attendance: {},
-            videos: [{ id: 'VID-TG-1', title: 'Unit 1: Past Simple vs Past Continuous', desc: 'شرح مبسط للأزمنة.', url: SAMPLE_MP4, progress: {} }],
-          },
-        },
-      };
-    }
 const QRGen = (function () {
       const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
       let x = 1;
@@ -1185,10 +1131,6 @@ const QRGen = (function () {
         cloudReady = true;
         rebuildDb(); saveCache(); refreshUI();
         updateBanner();
-        if (Object.keys(cache.teachers).length === 0 && !seedAttempted) {
-          seedAttempted = true;
-          seedDemoData(true).then(() => showToast('قاعدة البيانات فاضية — تم تحميل البيانات التجريبية', 'info')).catch(() => {});
-        }
       }, (err) => {
         setBanner('offline', 'مش قادر أوصل لـ Firestore: ' + err.message);
       }));
@@ -1238,28 +1180,6 @@ const QRGen = (function () {
     /* ============================================================
        8. تحميل البيانات التجريبية (محلي أو على Firestore)
        ============================================================ */
-    async function seedDemoData(silent) {
-      const demo = getDefaultDb();
-      const now = Date.now();
-      try {
-        for (const code of Object.keys(demo.teachers)) {
-          const t = demo.teachers[code];
-          await opSetTeacher(code, { name: t.name, subject: t.subject, center: t.center, status: t.status, waPresent: t.waPresent, waAbsent: t.waAbsent });
-          for (let i = 0; i < t.students.length; i++) {
-            const s = t.students[i];
-            await opSetStudent(code, { id: s.id, name: s.name, parentPhone: s.parentPhone, grade: s.grade, history: s.history, grades: s.grades, order: now - i * 1000 });
-          }
-          for (const sid of Object.keys(t.attendance)) await opSetAttendance(code, sid, t.attendance[sid]);
-          for (const v of t.videos) {
-            await opSetVideo(code, { id: v.id, title: v.title, desc: v.desc, url: v.url, order: now });
-            for (const sid of Object.keys(v.progress || {})) await opSetProgress(code, v.id, sid, v.progress[sid]);
-          }
-        }
-        if (!silent) showToast('تم تحميل البيانات التجريبية');
-      } catch (e) {
-        showToast('تعذر تحميل البيانات التجريبية: ' + e.message, 'error');
-      }
-    }
     /* ============================================================
        9. أدوات الواجهة (توست، نسخ، واتساب، صوت، مودالات)
        ============================================================ */
@@ -1331,19 +1251,15 @@ const QRGen = (function () {
       document.getElementById('form-gate-student').classList.toggle('hidden', isT);
     }
     function renderGateTeacherPills() {
-      const list = Object.values(db.teachers);
-      const pills = list.map((t) => `<button type="button" class="pill" onclick="quickTeacherLogin('${esc(t.code)}')"><strong>${esc(t.code)}</strong> • ${esc(t.name)}</button>`).join('');
-      const empty = list.length ? '' : `<div class="hint-line" style="width:100%; text-align:center;">مفيش مدرسين مسجلين لسه — ادخل بكود <strong>ADMIN</strong> وحمّل البيانات التجريبية.</div>`;
-      document.getElementById('gate-teacher-pills').innerHTML = pills + empty +
-        `<button type="button" class="pill" style="border-color:rgba(245,158,11,0.45);" onclick="quickTeacherLogin('ADMIN')"><strong style="color:#fcd34d;">ADMIN</strong> • الإدارة</button>`;
+      /* no demo codes - clean login screen */
     }
     function quickTeacherLogin(code) { document.getElementById('gate-teacher-code').value = code; attemptTeacherLogin(code); }
     function handleTeacherGateSubmit(e) { e.preventDefault(); attemptTeacherLogin(document.getElementById('gate-teacher-code').value); }
     function attemptTeacherLogin(raw) {
       setGateError('');
       const code = cleanCode(raw);
-      if (!code) return setGateError('أدخل كود المدرس أو ADMIN.');
-      if (code === 'ADMIN') { saveSession({ role: 'admin', teacherCode: null, studentId: null }); return restoreSessionView(); }
+      if (!code) return setGateError('أدخل كود المدرس أو كود الإدارة.');
+      if (code === 'DARSY') { saveSession({ role: 'admin', teacherCode: null, studentId: null }); return restoreSessionView(); }
       const t = db.teachers[code];
       if (!t) return setGateError(`كود المدرس "${code}" غير صحيح.`);
       if (t.status === 'suspended') return setGateError(`حساب المدرس "${t.name}" متوقف حالياً.`);
@@ -1894,24 +1810,11 @@ const QRGen = (function () {
     /* ============================================================
        14. الإقلاع: كاش محلي فوراً، وبعدها مزامنة حية لو Firebase متظبط
        ============================================================ */
-    function seedLocalDemo() {
-      const demo = getDefaultDb(), now = Date.now();
-      Object.keys(demo.teachers).forEach((code) => {
-        const t = demo.teachers[code];
-        cache.teachers[code] = normalizeTeacher(code, t);
-        cache.students[code] = t.students.map((s, i) => normalizeStudent(s.id, Object.assign({}, s, { order: now - i * 1000 })));
-        cache.attendance[code] = Object.assign({}, t.attendance || {});
-        cache.videos[code] = t.videos.map((v) => normalizeVideo(v.id, Object.assign({}, v, { order: now })));
-        t.videos.forEach((v) => { cache.progress[code + '/' + v.id] = Object.assign({}, v.progress || {}); });
-      });
-      saveCache();
-    }
 
     function boot() {
       session = loadSession();
       const willUseCloud = configFilled() && !!window.firebase;
       const hadCache = loadCache();
-      if (!hadCache && !willUseCloud) seedLocalDemo();
       rebuildDb();
       renderGateTeacherPills();
       restoreSessionView();
@@ -1921,14 +1824,14 @@ const QRGen = (function () {
       if (!configFilled()) { updateBanner(); return; }
       if (!window.firebase) {
         setBanner('local', 'مكتبة Firebase مش محمّلة (يمكن النت قطع) — شغال وضع محلي على الجهاز ده.');
-        if (!hadCache) { seedLocalDemo(); rebuildDb(); refreshUI(); }
+        rebuildDb(); refreshUI();
         return;
       }
       try { startCloud(); }
       catch (e) {
         storeMode = 'local';
         setBanner('local', 'تعذر تشغيل Firebase: ' + e.message + ' — شغال وضع محلي.');
-        if (!hadCache) { seedLocalDemo(); rebuildDb(); refreshUI(); }
+        rebuildDb(); refreshUI();
       }
     }
     window.addEventListener('DOMContentLoaded', boot);

@@ -8,8 +8,10 @@
   <meta name="keywords" content="منصة درسي, درسي, حضور وغياب, نظام حضور وغياب, غياب بالـ QR, إشعارات واتساب, متابعة غياب الطلاب, Darsy" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://darsy.surge.sh/" />
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#6366f1" />
+  <link rel="manifest" href="manifest.json" id="manifest-link" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1020" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef2f8" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Darsy" />
@@ -24,6 +26,24 @@
   <meta name="twitter:description" content="منصة درسي (Darsy): تسجيل حضور وغياب بالـ QR، وإشعار واتساب لولي الأمر، وتقارير لحظية للمدرس." />
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebApplication","name":"Darsy — منصة درسي","alternateName":"منصة درسي","url":"https://darsy.surge.sh/","applicationCategory":"EducationalApplication","inLanguage":"ar","description":"نظام حضور وغياب بالـ QR وإشعارات واتساب لولي الأمر مع تقارير لحظية للمدرس."}
+  </script>
+  <script>
+    /* بيتبع وضع التليفون: غامق افتراضي، فاتح لو النظام light */
+    (function () {
+      var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+      function apply(light) {
+        var link = document.getElementById('manifest-link');
+        if (link) link.setAttribute('href', light ? 'manifest-light.json' : 'manifest.json');
+        var metas = document.querySelectorAll('meta[name="theme-color"]');
+        for (var i = 0; i < metas.length; i++) {
+          if (metas[i].getAttribute('media')) continue;
+          metas[i].setAttribute('content', light ? '#eef2f8' : '#0b1020');
+        }
+        document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+      }
+      apply(mq ? mq.matches : false);
+      if (mq) { if (mq.addEventListener) mq.addEventListener('change', function (e) { apply(e.matches); }); else if (mq.addListener) mq.addListener(function (e) { apply(e.matches); }); }
+    })();
   </script>
   <style>
     /* ============================================================
@@ -52,6 +72,31 @@
       --radius-lg: 20px;
       --radius-xl: 24px;
       --shadow-lg: 0 18px 40px -12px rgba(0, 0, 0, 0.65);
+      /* أسطح ونصوص إضافية بتتغير مع الوضع */
+      --bg-elev: #0a1020;
+      --ink-soft: #e2e8f0;
+      --ink-line: #cbd5e1;
+      --accent-soft: #a5b4fc;
+      --accent-soft2: #c7d2fe;
+      --ok-soft: #6ee7b7;
+      --warn-soft: #fcd34d;
+      --bad-soft: #fda4af;
+      --bad-soft2: #fecdd3;
+      --violet-soft: #c4b5fd;
+      --ghost-bg: rgba(255, 255, 255, 0.06);
+      --topbar-bg: rgba(10, 15, 29, 0.9);
+      --nav-bg: rgba(10, 15, 29, 0.94);
+      --card-soft-bg: rgba(15, 22, 41, 0.78);
+      --menu-bg: rgba(2, 6, 23, 0.97);
+      --float-bg: rgba(15, 23, 42, 0.72);
+      --chip-bg: rgba(148, 163, 184, 0.12);
+      --chip-border: rgba(148, 163, 184, 0.45);
+      --backdrop: rgba(2, 6, 23, 0.82);
+      --scanner-bg: #070b17;
+      --glow-1: rgba(99, 102, 241, 0.18);
+      --glow-2: rgba(139, 92, 246, 0.14);
+      --watermark: rgba(148, 163, 184, 0.42);
+      --card-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.45);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -59,8 +104,8 @@
     html, body {
       min-height: 100%;
       background:
-        radial-gradient(circle at 12% 8%, rgba(99, 102, 241, 0.18), transparent 36%),
-        radial-gradient(circle at 88% 92%, rgba(139, 92, 246, 0.14), transparent 38%),
+        radial-gradient(circle at 12% 8%, var(--glow-1), transparent 36%),
+        radial-gradient(circle at 88% 92%, var(--glow-2), transparent 38%),
         var(--bg-deep);
       color: var(--text);
       font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
@@ -80,7 +125,7 @@
     /* Header */
     .topbar {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(10, 15, 29, 0.9);
+      background: var(--topbar-bg);
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
@@ -102,10 +147,10 @@
     .card {
       background: var(--bg-card); border: 1px solid var(--border);
       border-radius: var(--radius-lg); padding: 16px;
-      box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.45);
+      box-shadow: var(--card-shadow);
     }
     .card-soft {
-      background: rgba(15, 22, 41, 0.78); border: 1px solid var(--border);
+      background: var(--card-soft-bg); border: 1px solid var(--border);
       border-radius: var(--radius-md); padding: 14px;
     }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -119,9 +164,9 @@
 
     /* Inputs */
     .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-line); margin-bottom: 6px; }
     .input, .select, .textarea {
-      width: 100%; background: #0a1020; border: 1px solid var(--border-strong);
+      width: 100%; background: var(--bg-elev); border: 1px solid var(--border-strong);
       border-radius: var(--radius-md); padding: 11px 13px;
       font-size: 14px; font-weight: 600; color: var(--text); outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
@@ -143,20 +188,20 @@
     .btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; box-shadow: 0 8px 20px -8px rgba(99, 102, 241, 0.7); }
     .btn-wa { background: var(--wa-green); color: #fff; }
     .btn-wa:hover { background: var(--wa-green-hover); }
-    .btn-danger { background: var(--danger-bg); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
-    .btn-warning { background: var(--warning-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
-    .btn-success { background: var(--success-bg); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .btn-ghost { background: rgba(255, 255, 255, 0.06); color: #e2e8f0; border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-bg); color: var(--bad-soft); border: 1px solid rgba(244, 63, 94, 0.35); }
+    .btn-warning { background: var(--warning-bg); color: var(--warn-soft); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .btn-success { background: var(--success-bg); color: var(--ok-soft); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .btn-ghost { background: var(--ghost-bg); color: var(--ink-soft); border: 1px solid var(--border); }
 
     /* Badges & Stats */
     .badge {
       display: inline-flex; align-items: center; gap: 5px;
       padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
     }
-    .badge-success { background: var(--success-bg); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.32); }
-    .badge-danger { background: var(--danger-bg); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.32); }
-    .badge-warning { background: var(--warning-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.32); }
-    .badge-info { background: rgba(99, 102, 241, 0.16); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.35); }
+    .badge-success { background: var(--success-bg); color: var(--ok-soft); border: 1px solid rgba(16, 185, 129, 0.32); }
+    .badge-danger { background: var(--danger-bg); color: var(--bad-soft); border: 1px solid rgba(244, 63, 94, 0.32); }
+    .badge-warning { background: var(--warning-bg); color: var(--warn-soft); border: 1px solid rgba(245, 158, 11, 0.32); }
+    .badge-info { background: rgba(99, 102, 241, 0.16); color: var(--accent-soft2); border: 1px solid rgba(99, 102, 241, 0.35); }
 
     .stat-card {
       background: var(--bg-card); border: 1px solid var(--border);
@@ -168,14 +213,14 @@
     .stat-icon { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
 
     /* Segmented Tabs (Gate) */
-    .segmented { display: flex; background: #0a1020; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 4px; gap: 4px; margin-bottom: 18px; }
+    .segmented { display: flex; background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 4px; gap: 4px; margin-bottom: 18px; }
     .seg-btn { flex: 1; border: none; background: transparent; color: var(--text-muted); padding: 10px 8px; border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; }
     .seg-btn.active { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; box-shadow: 0 6px 14px -6px rgba(99, 102, 241, 0.7); }
 
     /* Bottom Navigation */
     .bottom-nav {
       position: fixed; bottom: 0; inset-x: 0; z-index: 45;
-      background: rgba(10, 15, 29, 0.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      background: var(--nav-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--border); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     }
     .bottom-nav-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; justify-content: space-around; gap: 4px; }
@@ -185,38 +230,38 @@
       align-items: center; gap: 3px; font-size: 10.5px; font-weight: 800; cursor: pointer;
     }
     .nav-btn .nav-ico { font-size: 18px; line-height: 1; }
-    .nav-btn.active { color: #c7d2fe; background: rgba(99, 102, 241, 0.16); }
+    .nav-btn.active { color: var(--accent-soft2); background: rgba(99, 102, 241, 0.16); }
 
     /* Crisp White-Background QR Code */
     .qr-box {
       background: #ffffff !important; padding: 14px !important; border-radius: 16px !important;
       display: inline-flex; align-items: center; justify-content: center;
-      box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.55); border: 2px solid #e2e8f0;
+      box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.55); border: 2px solid var(--ink-soft);
     }
     .qr-box-sm {
       background: #ffffff !important; padding: 6px !important; border-radius: 10px !important;
       display: inline-flex; align-items: center; justify-content: center;
-      flex-shrink: 0; border: 1px solid #e2e8f0;
+      flex-shrink: 0; border: 1px solid var(--ink-soft);
     }
     .qr-box svg, .qr-box-sm svg { display: block; background: #ffffff !important; shape-rendering: crispEdges; }
 
     /* Error, Pills, Table, Scanner, Progress, Modal, Toast */
     .inline-error {
-      background: var(--danger-bg); border: 1px solid rgba(244, 63, 94, 0.4); color: #fecdd3;
+      background: var(--danger-bg); border: 1px solid rgba(244, 63, 94, 0.4); color: var(--bad-soft2);
       padding: 10px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
       margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
     }
     .pill-row { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 8px; }
     .pill {
-      border: 1px solid var(--border-strong); background: #0a1020; color: #e2e8f0;
+      border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--ink-soft);
       padding: 6px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
-    .pill strong { color: #a5b4fc; }
+    .pill strong { color: var(--accent-soft); }
 
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
     table { width: 100%; border-collapse: collapse; min-width: 580px; text-align: right; }
     th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
-    th { background: #0a1020; color: var(--text-muted); font-size: 12px; font-weight: 800; }
+    th { background: var(--bg-elev); color: var(--text-muted); font-size: 12px; font-weight: 800; }
     tr:last-child td { border-bottom: none; }
 
     .scanner-stage {
@@ -226,11 +271,11 @@
     }
     .scanner-stage video { width: 100%; max-height: 260px; object-fit: cover; border-radius: 14px; }
 
-    .progress-track { width: 100%; height: 10px; border-radius: 999px; background: #0a1020; border: 1px solid var(--border); overflow: hidden; }
+    .progress-track { width: 100%; height: 10px; border-radius: 999px; background: var(--bg-elev); border: 1px solid var(--border); overflow: hidden; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--success)); border-radius: 999px; transition: width 0.25s ease; }
 
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 90; background: rgba(2, 6, 23, 0.82);
+      position: fixed; inset: 0; z-index: 90; background: var(--backdrop);
       backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 14px;
     }
     .modal-box {
@@ -247,7 +292,7 @@
     .toast-warning { background: #d97706; color: #fff; }
     .toast-info { background: #4f46e5; color: #fff; }
 
-    .watermark { margin-top: auto; padding: 20px 14px 12px; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: rgba(148, 163, 184, 0.42); user-select: none; }
+    .watermark { margin-top: auto; padding: 20px 14px 12px; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: var(--watermark); user-select: none; }
 
     @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .fade-in { animation: fadeUp 0.24s ease; }
@@ -275,14 +320,111 @@
     .conn-local { background: #b45309; color: #fff; }
     .conn-offline { background: #9f1239; color: #fff; }
     .conn-live { background: #047857; color: #fff; }
-    .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: #6ee7b7; margin-left: 6px; vertical-align: middle; }
+    .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: var(--ok-soft); margin-left: 6px; vertical-align: middle; }
     .hint-line { font-size: 11.5px; color: var(--text-dim); font-weight: 700; margin-top: 6px; }
+    /* ==== مشغل الفيديو: ملء الشاشة + الإعدادات ==== */
+    #vp-stage { position: relative; background: #000; border-radius: 14px; overflow: hidden; }
+    #vp-stage #vp-video { width: 100%; max-height: 340px; display: block; background: #000; border-radius: 14px; }
+    .vp-float {
+      position: absolute; top: 8px; z-index: 6; border: 0; cursor: pointer;
+      background: var(--float-bg); color: #fff; font-size: 15px; line-height: 1;
+      padding: 8px 10px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      min-width: 38px; min-height: 34px; backdrop-filter: blur(4px);
+    }
+    .vp-float:active { transform: scale(0.96); }
+    #vp-fs { right: 8px; }
+    #vp-gear { right: 54px; }
+    #vp-menu {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; max-height: 72%;
+      overflow: auto; background: var(--menu-bg); color: var(--ink-soft); border-top: 1px solid var(--chip-border);
+      border-radius: 14px 14px 0 0; padding: 10px 12px 12px; font-size: 11.5px; direction: rtl; text-align: right;
+      box-shadow: 0 -14px 30px rgba(0,0,0,0.45);
+    }
+    .vp-menu-title { font-size: 10.5px; font-weight: 900; color: var(--accent-soft); margin: 2px 0 5px; }
+    .vp-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .vp-chip {
+      border: 1px solid var(--chip-border); background: var(--chip-bg); color: var(--ink-soft);
+      border-radius: 999px; padding: 4px 8px; font-size: 11px; font-weight: 800; cursor: pointer; font-family: inherit;
+      white-space: nowrap;
+    }
+    .vp-chip.on { background: #4f46e5; border-color: #6366f1; color: #fff; }
+    .vp-chip:disabled { opacity: 0.38; cursor: not-allowed; }
+    .vp-note { font-size: 10.5px; color: var(--warn-soft); margin-top: 7px; line-height: 1.5; font-weight: 700; }
+    #vp-stage:fullscreen, #vp-stage:-webkit-full-screen {
+      width: 100vw; height: 100vh; border-radius: 0; display: flex; align-items: center; justify-content: center;
+    }
+    #vp-stage:fullscreen #vp-video, #vp-stage:-webkit-full-screen #vp-video {
+      width: 100%; height: 100%; max-height: 100vh; border-radius: 0; object-fit: contain;
+    }
+    #vp-stage:fullscreen #vp-menu, #vp-stage:-webkit-full-screen #vp-menu { max-height: calc(100vh - 70px); }
     @media (max-width: 560px) {
       .table-wrap table { min-width: 0; width: 100%; table-layout: fixed; }
       .table-wrap th, .table-wrap td { padding: 8px 5px; font-size: 11px; word-break: break-word; }
       .table-wrap th:nth-child(2), .table-wrap td:nth-child(2) { display: none; }
       .table-wrap td .btn { padding: 6px 6px; font-size: 10.5px; }
       .table-wrap .badge { font-size: 10.5px; padding: 5px 6px; white-space: normal; }
+    }
+    /* ============================================================
+       الوضع الفاتح — بيتبع إعداد التليفون (prefers-color-scheme: light)
+       الغامق هو الافتراضي، والفاتح بيغيّر نفس المتغيرات لقيم مقروءة
+       ============================================================ */
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg-deep: #eef2f8;
+        --bg-surface: #ffffff;
+        --bg-card: #ffffff;
+        --bg-elev: #f1f5f9;
+        --border: rgba(15, 23, 42, 0.12);
+        --border-strong: rgba(15, 23, 42, 0.22);
+        --text: #0f172a;
+        --text-muted: #475569;
+        --text-dim: #64748b;
+        --primary: #4f46e5;
+        --accent: #7c3aed;
+        --success: #059669;
+        --success-bg: rgba(5, 150, 105, 0.12);
+        --danger: #e11d48;
+        --danger-bg: rgba(225, 29, 72, 0.10);
+        --warning: #b45309;
+        --warning-bg: rgba(180, 83, 9, 0.12);
+        --wa-green: #15803d;
+        --wa-green-hover: #166534;
+        --ink-soft: #1e293b;
+        --ink-line: #334155;
+        --accent-soft: #4338ca;
+        --accent-soft2: #4338ca;
+        --ok-soft: #047857;
+        --warn-soft: #b45309;
+        --bad-soft: #be123c;
+        --bad-soft2: #be123c;
+        --violet-soft: #6d28d9;
+        --ghost-bg: rgba(15, 23, 42, 0.05);
+        --topbar-bg: rgba(255, 255, 255, 0.92);
+        --nav-bg: rgba(255, 255, 255, 0.96);
+        --card-soft-bg: #f8fafc;
+        --menu-bg: rgba(255, 255, 255, 0.98);
+        --chip-bg: rgba(15, 23, 42, 0.05);
+        --chip-border: rgba(15, 23, 42, 0.18);
+        --backdrop: rgba(15, 23, 42, 0.45);
+        --scanner-bg: #0b1220;
+        --glow-1: rgba(99, 102, 241, 0.10);
+        --glow-2: rgba(139, 92, 246, 0.08);
+        --watermark: rgba(15, 23, 42, 0.28);
+        --card-shadow: 0 10px 28px -16px rgba(15, 23, 42, 0.18);
+        --shadow-lg: 0 18px 40px -18px rgba(15, 23, 42, 0.22);
+      }
+      /* الفيديو والأزرار اللي فوقه بتفضل غامقة عشان تبان على الصورة */
+      .vp-float { background: rgba(15, 23, 42, 0.72); color: #fff; }
+      #vp-menu { box-shadow: 0 -14px 30px rgba(15, 23, 42, 0.18); }
+      #vp-menu .vp-chip.on { color: #fff; }
+      .btn-primary, .seg-btn.active { box-shadow: 0 8px 20px -10px rgba(79, 70, 229, 0.55); }
+      .toast { box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.3); }
+      .qr-box, .qr-box-sm { border-color: #cbd5e1; }
+      #vp-video, #vp-stage { background: #0b1220; }
+      .scanner-stage { border-color: rgba(15, 23, 42, 0.22); color: #e2e8f0; }
+      /* كاميرا المسح بتفضل غامقة في الوضعين، فالنص جواها يفضل فاتح */
+      .scanner-stage div, .scanner-stage span, .scanner-stage p,
+      .scanner-stage .hint-line, .scanner-stage .stat-label { color: #e2e8f0 !important; }
     }
   </style>
 </head>
@@ -381,10 +523,10 @@
     </header>
     <main class="container" style="padding-top:16px; flex:1;">
       <section class="grid-4" style="margin-bottom:16px;">
-        <div class="stat-card"><div><div class="stat-label">المدرسون</div><div id="adm-stat-teachers" class="stat-val">0</div></div><div class="stat-icon" style="background:rgba(99,102,241,0.16);color:#a5b4fc;">👨‍🏫</div></div>
-        <div class="stat-card"><div><div class="stat-label">اشتراكات نشطة</div><div id="adm-stat-active" class="stat-val" style="color:#6ee7b7;">0</div></div><div class="stat-icon" style="background:var(--success-bg);color:#6ee7b7;">✅</div></div>
-        <div class="stat-card"><div><div class="stat-label">إجمالي الطلاب</div><div id="adm-stat-students" class="stat-val" style="color:#c4b5fd;">0</div></div><div class="stat-icon" style="background:rgba(139,92,246,0.16);color:#c4b5fd;">👥</div></div>
-        <div class="stat-card"><div><div class="stat-label">الفيديوهات</div><div id="adm-stat-videos" class="stat-val" style="color:#fcd34d;">0</div></div><div class="stat-icon" style="background:var(--warning-bg);color:#fcd34d;">🎬</div></div>
+        <div class="stat-card"><div><div class="stat-label">المدرسون</div><div id="adm-stat-teachers" class="stat-val">0</div></div><div class="stat-icon" style="background:rgba(99,102,241,0.16);color:var(--accent-soft);">👨‍🏫</div></div>
+        <div class="stat-card"><div><div class="stat-label">اشتراكات نشطة</div><div id="adm-stat-active" class="stat-val" style="color:var(--ok-soft);">0</div></div><div class="stat-icon" style="background:var(--success-bg);color:var(--ok-soft);">✅</div></div>
+        <div class="stat-card"><div><div class="stat-label">إجمالي الطلاب</div><div id="adm-stat-students" class="stat-val" style="color:var(--violet-soft);">0</div></div><div class="stat-icon" style="background:rgba(139,92,246,0.16);color:var(--violet-soft);">👥</div></div>
+        <div class="stat-card"><div><div class="stat-label">الفيديوهات</div><div id="adm-stat-videos" class="stat-val" style="color:var(--warn-soft);">0</div></div><div class="stat-icon" style="background:var(--warning-bg);color:var(--warn-soft);">🎬</div></div>
       </section>
       <div class="split-desktop">
         <div class="card">
@@ -424,7 +566,7 @@
           <div class="brand-icon">📱</div>
           <div style="min-width:0;">
             <div class="brand-title" id="t-head-center">--</div>
-            <div class="brand-sub"><span id="t-head-name" style="color:#a5b4fc;font-weight:800;">--</span> • <span id="t-head-subject">--</span> • <span id="t-head-code" class="mono ltr" style="font-weight:800;">--</span></div>
+            <div class="brand-sub"><span id="t-head-name" style="color:var(--accent-soft);font-weight:800;">--</span> • <span id="t-head-subject">--</span> • <span id="t-head-code" class="mono ltr" style="font-weight:800;">--</span></div>
           </div>
         </div>
         <button class="btn btn-danger btn-sm" onclick="logoutSession()">تسجيل الخروج</button>
@@ -433,10 +575,10 @@
 
     <main class="container" style="padding-top:14px; flex:1;">
       <section class="grid-4" style="margin-bottom:14px;">
-        <div class="stat-card"><div><div class="stat-label">الطلاب</div><div id="t-stat-total" class="stat-val">0</div></div><div class="stat-icon" style="background:rgba(99,102,241,0.16);color:#a5b4fc;">👥</div></div>
-        <div class="stat-card"><div><div class="stat-label">حضور اليوم</div><div id="t-stat-present" class="stat-val" style="color:#6ee7b7;">0</div></div><div class="stat-icon" style="background:var(--success-bg);color:#6ee7b7;">✅</div></div>
-        <div class="stat-card"><div><div class="stat-label">غياب اليوم</div><div id="t-stat-absent" class="stat-val" style="color:#fda4af;">0</div></div><div class="stat-icon" style="background:var(--danger-bg);color:#fda4af;">❌</div></div>
-        <div class="stat-card"><div><div class="stat-label">الفيديوهات</div><div id="t-stat-videos" class="stat-val" style="color:#c4b5fd;">0</div></div><div class="stat-icon" style="background:rgba(139,92,246,0.16);color:#c4b5fd;">🎬</div></div>
+        <div class="stat-card"><div><div class="stat-label">الطلاب</div><div id="t-stat-total" class="stat-val">0</div></div><div class="stat-icon" style="background:rgba(99,102,241,0.16);color:var(--accent-soft);">👥</div></div>
+        <div class="stat-card"><div><div class="stat-label">حضور اليوم</div><div id="t-stat-present" class="stat-val" style="color:var(--ok-soft);">0</div></div><div class="stat-icon" style="background:var(--success-bg);color:var(--ok-soft);">✅</div></div>
+        <div class="stat-card"><div><div class="stat-label">غياب اليوم</div><div id="t-stat-absent" class="stat-val" style="color:var(--bad-soft);">0</div></div><div class="stat-icon" style="background:var(--danger-bg);color:var(--bad-soft);">❌</div></div>
+        <div class="stat-card"><div><div class="stat-label">الفيديوهات</div><div id="t-stat-videos" class="stat-val" style="color:var(--violet-soft);">0</div></div><div class="stat-icon" style="background:rgba(139,92,246,0.16);color:var(--violet-soft);">🎬</div></div>
       </section>
 
       <!-- TAB: SCANNER -->
@@ -623,7 +765,7 @@
           <div class="brand-icon" style="background:linear-gradient(135deg,#059669,#0d9488);">🎓</div>
           <div style="min-width:0;">
             <div class="brand-title" id="s-head-name">--</div>
-            <div class="brand-sub">مدرس المادة: <span id="s-head-teacher" style="color:#6ee7b7;font-weight:800;">--</span> • <span id="s-head-code" class="mono ltr">--</span></div>
+            <div class="brand-sub">مدرس المادة: <span id="s-head-teacher" style="color:var(--ok-soft);font-weight:800;">--</span> • <span id="s-head-code" class="mono ltr">--</span></div>
           </div>
         </div>
         <button class="btn btn-danger btn-sm" onclick="logoutSession()">تسجيل الخروج</button>
@@ -636,12 +778,12 @@
           <h2 id="s-card-name" style="font-size:21px; font-weight:900;">--</h2>
           <p id="s-card-meta" style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">--</p>
           <div class="grid-2" style="margin-bottom:16px;">
-            <div class="card-soft"><div class="stat-label">نسبة الحضور</div><div id="s-stat-rate" class="stat-val" style="color:#6ee7b7;">0%</div></div>
+            <div class="card-soft"><div class="stat-label">نسبة الحضور</div><div id="s-stat-rate" class="stat-val" style="color:var(--ok-soft);">0%</div></div>
             <div class="card-soft"><div class="stat-label">حالة اليوم</div><div id="s-stat-today" style="font-size:15px; font-weight:900; margin-top:6px;">--</div></div>
           </div>
           <div style="margin:0 auto 12px; display:flex; flex-direction:column; align-items:center;">
             <div class="qr-box" id="s-profile-qr"></div>
-            <div class="mono ltr" id="s-profile-code" style="margin-top:10px; font-size:18px; font-weight:900; letter-spacing:0.14em; color:#a5b4fc;">—</div>
+            <div class="mono ltr" id="s-profile-code" style="margin-top:10px; font-size:18px; font-weight:900; letter-spacing:0.14em; color:var(--accent-soft);">—</div>
           </div>
           <button class="btn btn-primary btn-block" onclick="openQrPrintModal(session.teacherCode, session.studentId)">🖨️ عرض / طباعة كارت الطالب</button>
         </div>
@@ -692,15 +834,26 @@
     <div class="modal-box" style="max-width:640px;">
       <div class="modal-head">
         <div style="min-width:0;">
-          <div style="font-size:11px; font-weight:800; color:#a5b4fc;">مشاهدة الفيديو (تتبع صارم حتى النهاية)</div>
+          <div style="font-size:11px; font-weight:800; color:var(--accent-soft);">مشاهدة الفيديو (تتبع صارم حتى النهاية)</div>
           <div id="vp-title" style="font-size:15px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">--</div>
         </div>
         <button class="btn btn-ghost btn-sm" onclick="closeVideoPlayer()">✕</button>
       </div>
-      <video id="vp-video" controls playsinline style="width:100%; max-height:340px; border-radius:14px; background:#000; display:block;"></video>
+      <div id="vp-stage">
+        <video id="vp-video" controls playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false;"></video>
+        <button type="button" class="vp-float" id="vp-fs" title="ملء الشاشة" aria-label="ملء الشاشة" onclick="vpToggleFullscreen()">⛶</button>
+        <button type="button" class="vp-float" id="vp-gear" title="إعدادات" aria-label="إعدادات" onclick="vpToggleMenu()">⚙️</button>
+        <div id="vp-menu" class="hidden">
+          <div class="vp-menu-title">سرعة التشغيل</div>
+          <div class="vp-chips" id="vp-speed-chips"></div>
+          <div class="vp-menu-title" style="margin-top:10px;">الجودة</div>
+          <div class="vp-chips" id="vp-quality-chips"></div>
+          <div class="vp-note" id="vp-quality-note"></div>
+        </div>
+      </div>
       <div style="margin-top:12px;">
         <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; margin-bottom:6px;">
-          <span id="vp-status" style="color:#fcd34d;">يجب مشاهدة الفيديو للنهاية لاحتسابه مكتملًا</span>
+          <span id="vp-status" style="color:var(--warn-soft);">يجب مشاهدة الفيديو للنهاية لاحتسابه مكتملًا</span>
           <span id="vp-percent">0%</span>
         </div>
         <div class="progress-track"><div id="vp-bar" class="progress-fill" style="width:0%;"></div></div>
@@ -711,7 +864,7 @@
   <div id="modal-watch-report" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-watch-report')">
     <div class="modal-box">
       <div class="modal-head">
-        <div><div style="font-size:11px; font-weight:800; color:#6ee7b7;">تقرير مشاهدة الطلاب</div><div id="wr-title" style="font-size:15px; font-weight:900;">--</div></div>
+        <div><div style="font-size:11px; font-weight:800; color:var(--ok-soft);">تقرير مشاهدة الطلاب</div><div id="wr-title" style="font-size:15px; font-weight:900;">--</div></div>
         <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-watch-report')">✕</button>
       </div>
       <div id="wr-list" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -721,7 +874,7 @@
   <div id="modal-grades" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-grades')">
     <div class="modal-box" style="max-width:460px;">
       <div class="modal-head">
-        <div><div style="font-size:11px; font-weight:800; color:#a5b4fc;">إدارة درجات الطالب</div><div id="gm-title" style="font-size:15px; font-weight:900;">--</div></div>
+        <div><div style="font-size:11px; font-weight:800; color:var(--accent-soft);">إدارة درجات الطالب</div><div id="gm-title" style="font-size:15px; font-weight:900;">--</div></div>
         <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-grades')">✕</button>
       </div>
       <form onsubmit="handleAddGrade(event)" style="display:grid; grid-template-columns:1fr 90px auto; gap:8px; margin-bottom:14px;">
@@ -1471,7 +1624,7 @@ const QRGen = (function () {
       document.getElementById('adm-teachers-list').innerHTML = list.map((t) => `
         <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
           <div style="display:flex; align-items:center; gap:12px;">
-            <div class="mono ltr" style="background:#0a1020; border:1px solid var(--border-strong); color:#a5b4fc; font-weight:900; padding:10px 12px; border-radius:12px; font-size:13px;">${esc(t.code)}</div>
+            <div class="mono ltr" style="background:var(--bg-elev); border:1px solid var(--border-strong); color:var(--accent-soft); font-weight:900; padding:10px 12px; border-radius:12px; font-size:13px;">${esc(t.code)}</div>
             <div>
               <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
                 <strong>${esc(t.name)}</strong>
@@ -1671,7 +1824,7 @@ const QRGen = (function () {
         <div style="text-align:right;" class="fade-in">
           <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
             <span class="badge badge-success">✅ ${already ? 'مسجل بالفعل' : 'تم تسجيل الحضور'}</span>
-            <span class="mono ltr" style="color:#a5b4fc; font-weight:800;">${esc(s.id)}</span>
+            <span class="mono ltr" style="color:var(--accent-soft); font-weight:800;">${esc(s.id)}</span>
           </div>
           <div style="font-size:16px; font-weight:900;">${esc(s.name)}</div>
           <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">${esc(s.grade)} • ${esc(timeStr)}</div>
@@ -1991,7 +2144,7 @@ const QRGen = (function () {
         const waUrl = buildWaUrl(t, s, type, p ? rec.time : '');
         const waMsg = buildWaMsg(t, s, type, p ? rec.time : '');
         return `<tr>
-          <td><strong>${esc(s.name)}</strong><div class="mono ltr" style="font-size:11px;color:#a5b4fc;">${esc(s.id)}</div></td>
+          <td><strong>${esc(s.name)}</strong><div class="mono ltr" style="font-size:11px;color:var(--accent-soft);">${esc(s.id)}</div></td>
           <td style="font-size:12px;color:var(--text-muted);">${esc(s.grade)}</td>
           <td class="ltr" style="font-size:12px;font-weight:700;">${esc(s.parentPhone)}</td>
           <td><button class="badge ${p ? 'badge-success' : 'badge-danger'}" style="cursor:pointer;" onclick="toggleAttendanceStatus('${esc(s.id)}')">${p ? `حاضر • ${esc(rec.time)}` : 'غائب (اضغط للتحضير)'}</button></td>
@@ -2040,8 +2193,8 @@ const QRGen = (function () {
       const hist = s.history || [], pDays = hist.filter((h) => h.status === 'present').length;
       document.getElementById('s-stat-rate').textContent = `${hist.length ? Math.round((pDays / hist.length) * 100) : (t.attendance[s.id] && isToday(t.attendance[s.id].date) ? 100 : 0)}%`;
       document.getElementById('s-stat-today').innerHTML = (t.attendance[s.id] && isToday(t.attendance[s.id].date))
-        ? `<span style="color:#6ee7b7;">حاضر ✅ (${esc(t.attendance[s.id].time)})</span>`
-        : `<span style="color:#fda4af;">غير مسجل اليوم</span>`;
+        ? `<span style="color:var(--ok-soft);">حاضر ✅ (${esc(t.attendance[s.id].time)})</span>`
+        : `<span style="color:var(--bad-soft);">غير مسجل اليوم</span>`;
       document.getElementById('s-attendance-list').innerHTML = hist.length
         ? hist.map((h) => `<div class="card-soft" style="display:flex;justify-content:space-between;"><span class="mono ltr">${esc(h.date)}</span><span class="badge ${h.status === 'present' ? 'badge-success' : 'badge-danger'}">${h.status === 'present' ? `حاضر ${h.time ? '• ' + esc(h.time) : ''}` : 'غائب'}</span></div>`).join('')
         : `<div class="card-soft" style="text-align:center;color:var(--text-muted);">لا توجد سجلات بعد.</div>`;
@@ -2070,11 +2223,12 @@ const QRGen = (function () {
       document.getElementById('vp-percent').textContent = `${pct}%`;
       document.getElementById('vp-bar').style.width = `${pct}%`;
       document.getElementById('vp-status').textContent = rec && rec.completed ? '✅ مكتمل — أتممت المشاهدة' : 'يجب مشاهدة الفيديو للنهاية لاحتسابه مكتملًا';
-      document.getElementById('vp-status').style.color = rec && rec.completed ? '#6ee7b7' : '#fcd34d';
-      vpEl.src = v.url; vpEl.load(); openModal('modal-video-player');
+      document.getElementById('vp-status').style.color = rec && rec.completed ? 'var(--ok-soft)' : 'var(--warn-soft)';
+      vpSetSource(v.url); openModal('modal-video-player');
     }
     function closeVideoPlayer() {
       vpEl.pause();
+      vpDestroyHls();
       persistVideoProgress(false, true);
       closeModal('modal-video-player');
       renderStudentAll();
@@ -2098,7 +2252,7 @@ const QRGen = (function () {
       saveCache();
       document.getElementById('vp-percent').textContent = `${savedPct}%`;
       document.getElementById('vp-bar').style.width = `${savedPct}%`;
-      if (completed) { document.getElementById('vp-status').textContent = '✅ مكتمل — تم التسجيل في تقرير المدرس'; document.getElementById('vp-status').style.color = '#6ee7b7'; }
+      if (completed) { document.getElementById('vp-status').textContent = '✅ مكتمل — تم التسجيل في تقرير المدرس'; document.getElementById('vp-status').style.color = 'var(--ok-soft)'; }
       const now = Date.now();
       if (!force && !forceComplete && now - lastProgressWrite < 5000) return;   // مش بنكتب في Firestore كل ربع ثانية
       lastProgressWrite = now;
@@ -2107,6 +2261,118 @@ const QRGen = (function () {
     vpEl.addEventListener('timeupdate', () => { if (vpEl.currentTime > playerState.maxWatched) playerState.maxWatched = vpEl.currentTime; persistVideoProgress(false); });
     vpEl.addEventListener('pause', () => persistVideoProgress(false, true));
     vpEl.addEventListener('ended', () => { persistVideoProgress(true, true); showToast('أحسنت! تم احتساب الفيديو "مكتمل ✅".'); });
+
+    /* ============================================================
+       مشغل الفيديو: ملء الشاشة + إعدادات (سرعة/جودة) + منع التنزيل
+       ============================================================ */
+    let vpHls = null, vpIsHls = false, vpLevels = [], vpQuality = 'auto', vpSpeed = 1;
+    const VP_HLS_CDN = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+
+    function vpDestroyHls() {
+      if (vpHls) { try { vpHls.destroy(); } catch (e) {} }
+      vpHls = null; vpLevels = []; vpQuality = 'auto';
+    }
+    function vpLoadHls() {
+      return new Promise((resolve, reject) => {
+        if (window.Hls) return resolve(window.Hls);
+        const sc = document.createElement('script');
+        sc.src = VP_HLS_CDN;
+        sc.onload = () => resolve(window.Hls);
+        sc.onerror = () => reject(new Error('hls load failed'));
+        document.head.appendChild(sc);
+      });
+    }
+    function vpBuildMenu() {
+      const speedWrap = document.getElementById('vp-speed-chips');
+      const qualWrap = document.getElementById('vp-quality-chips');
+      const note = document.getElementById('vp-quality-note');
+      if (!speedWrap || !qualWrap) return;
+      speedWrap.innerHTML = [0.75, 1, 1.25, 1.5, 2].map((v) =>
+        `<button type="button" class="vp-chip${v === vpSpeed ? ' on' : ''}" data-speed="${v}">${v}×</button>`).join('');
+      const avail = vpLevels.map((l) => l && l.height).filter(Boolean).sort((a, b) => b - a);
+      /* لو المصدر HLS بنعرض الجودات الحقيقية اللي فيه، ولو MP4 بنعرض القايمة القياسية معطلة */
+      const heights = avail.length ? avail : [144, 240, 360, 480, 720];
+      const chips = [`<button type="button" class="vp-chip${vpQuality === 'auto' ? ' on' : ''}" data-q="auto"${avail.length ? '' : ' disabled'}>تلقائي</button>`];
+      heights.forEach((h) => {
+        const has = avail.indexOf(h) >= 0;
+        chips.push(`<button type="button" class="vp-chip${String(vpQuality) === String(h) ? ' on' : ''}" data-q="${h}"${has ? '' : ' disabled'}>${h}p</button>`);
+      });
+      qualWrap.innerHTML = chips.join('');
+      if (!vpIsHls) { note.textContent = 'الفيديو ده مش متعدد الجودات'; note.style.color = 'var(--warn-soft)'; }
+      else if (!avail.length) { note.textContent = 'الجودة بتتظبط تلقائيًا من المتصفح.'; note.style.color = 'var(--accent-soft)'; }
+      else { note.textContent = ''; }
+    }
+    function vpToggleMenu() {
+      const m = document.getElementById('vp-menu');
+      if (!m) return;
+      m.classList.toggle('hidden');
+      if (!m.classList.contains('hidden')) vpBuildMenu();
+    }
+    async function vpToggleFullscreen() {
+      const stage = document.getElementById('vp-stage');
+      document.getElementById('vp-menu').classList.add('hidden');
+      const cur = document.fullscreenElement || document.webkitFullscreenElement;
+      if (cur) {
+        try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {}
+        return;
+      }
+      try {
+        if (stage.requestFullscreen) { await stage.requestFullscreen(); return; }
+        if (stage.webkitRequestFullscreen) { stage.webkitRequestFullscreen(); return; }
+      } catch (e) {}
+      if (vpEl.webkitEnterFullscreen) { vpEl.webkitEnterFullscreen(); return; }   /* iPhone */
+      showToast('المتصفح ده مش بيدعم ملء الشاشة', 'warning');
+    }
+    async function vpSetSource(url) {
+      vpDestroyHls();
+      vpIsHls = /\.m3u8(\?|#|$)/i.test(String(url || ''));
+      const nativeHls = Boolean(vpEl.canPlayType && vpEl.canPlayType('application/vnd.apple.mpegurl'));
+      const mseOk = Boolean(window.MediaSource && window.MediaSource.isTypeSupported && window.MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E,mp4a.40.2"'));
+      vpEl.playbackRate = vpSpeed;
+      vpBuildMenu();
+      if (vpIsHls && mseOk) {
+        try { await vpLoadHls(); } catch (e) { showToast('مش قدرنا نحمّل مشغل HLS', 'warning'); }
+        if (window.Hls && window.Hls.isSupported()) {
+          vpHls = new window.Hls({ startLevel: -1 });
+          vpHls.on(window.Hls.Events.MANIFEST_PARSED, () => { vpLevels = vpHls.levels || []; vpBuildMenu(); });
+          vpHls.on(window.Hls.Events.ERROR, (ev, data) => {
+            if (data && data.fatal) { showToast('الفيديو مش راضي يشتغل — جرّب تاني', 'error'); }
+          });
+          vpHls.attachMedia(vpEl);
+          vpHls.loadSource(url);
+          vpEl.load();
+          return;
+        }
+      }
+      vpEl.src = url;          /* MP4 عادي أو HLS أصلي (Safari/iPhone) */
+      vpEl.load();
+    }
+    (function () {
+      const sp = document.getElementById('vp-speed-chips');
+      const ql = document.getElementById('vp-quality-chips');
+      if (sp) sp.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-speed]'); if (!b) return;
+        vpSpeed = parseFloat(b.dataset.speed) || 1;
+        vpEl.playbackRate = vpSpeed;
+        vpBuildMenu();
+      });
+      if (ql) ql.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-q]'); if (!b || b.disabled) return;
+        vpQuality = b.dataset.q;
+        if (vpHls) {
+          if (vpQuality === 'auto') vpHls.currentLevel = -1;
+          else {
+            const target = Number(vpQuality);
+            let best = 0, diff = 1e9;
+            vpLevels.forEach((l, i) => { const d = Math.abs((l.height || 0) - target); if (d < diff) { diff = d; best = i; } });
+            vpHls.currentLevel = best;
+          }
+        }
+        vpBuildMenu();
+      });
+      vpEl.addEventListener('contextmenu', (e) => e.preventDefault());
+      vpEl.addEventListener('click', () => { const m = document.getElementById('vp-menu'); if (m && !m.classList.contains('hidden')) m.classList.add('hidden'); });
+    })();
 
     /* ============================================================
        14. الإقلاع: كاش محلي فوراً، وبعدها مزامنة حية لو Firebase متظبط
@@ -2176,11 +2442,11 @@ const QRGen = (function () {
     function scanOverlay(ok, st, rec, tc, msg, already) {
       const overlay = document.createElement('div');
       overlay.setAttribute('data-scan-overlay', '1');
-      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(4,8,18,0.94);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;';
+      overlay.style.cssText = 'position:fixed;inset:0;background:var(--backdrop);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;';
       overlay.innerHTML = '<div class="card" style="max-width:420px;width:100%;text-align:center;">'
         + '<div style="font-size:46px;">' + (ok ? '✅' : '⚠️') + '</div>'
         + '<h2 style="font-size:18px;font-weight:900;margin:8px 0;">' + (already ? 'مسجل بالفعل النهاردة' : (ok ? 'تم تسجيل الحضور' : 'مقدرتش أسجل الحضور')) + '</h2>'
-        + (st ? '<div style="font-size:16px;font-weight:900;">' + esc(st.name) + '</div><div class="mono ltr" style="color:#a5b4fc;font-weight:800;margin:4px 0 6px;">' + esc(st.id) + '</div><div style="font-size:12.5px;color:var(--text-muted);">' + esc((rec && rec.time) || getTimeAr()) + ' • ' + esc(st.grade || '') + '</div>'
+        + (st ? '<div style="font-size:16px;font-weight:900;">' + esc(st.name) + '</div><div class="mono ltr" style="color:var(--accent-soft);font-weight:800;margin:4px 0 6px;">' + esc(st.id) + '</div><div style="font-size:12.5px;color:var(--text-muted);">' + esc((rec && rec.time) || getTimeAr()) + ' • ' + esc(st.grade || '') + '</div>'
              : '<div style="font-size:13px;color:var(--text-muted);">' + esc(msg || '') + '</div>')
         + '<div style="display:flex;gap:8px;margin-top:18px;">'
         + '<button type="button" class="btn btn-primary" style="flex:1" data-act="again">تحضير طالب تاني</button>'

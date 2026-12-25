@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mkhedr769-hue.github.io/darsy/sitemap.xml

@@ -2142,7 +2142,7 @@ const QRGen = (function () {
       if (!/\/scan\/?$/.test(location.pathname)) return;
       const q = new URLSearchParams(location.search);
       const tc = cleanCode(q.get('t') || ''), sc = cleanCode(q.get('s') || '');
-      if (!tc || !sc) { showToast('لينك QR غير صالح', 'error'); return; }
+      if (!tc || !sc) { location.replace('/'); return; }
       if (!session || session.role !== 'teacher' || session.teacherCode !== tc) {
         setGateError('سجل دخول كمدرس الأول عشان تسجل الحضور.');
         switchGateMode('teacher');
@@ -2156,7 +2156,7 @@ const QRGen = (function () {
         return;
       }
       await scanCheckIn(tc, sc);
-      try { history.replaceState({}, '', '/scan?done=1'); } catch (e) {}
+      try { history.replaceState({}, '', '/'); } catch (e) {}
     }
     async function waitCloudReady(ms) {
       const t0 = Date.now();

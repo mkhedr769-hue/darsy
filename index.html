@@ -8,6 +8,11 @@
   <meta name="keywords" content="منصة درسي, درسي, حضور وغياب, نظام حضور وغياب, غياب بالـ QR, إشعارات واتساب, متابعة غياب الطلاب, Darsy" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://darsy.surge.sh/" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#6366f1" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Darsy" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Darsy — منصة درسي" />
   <meta property="og:title" content="Darsy | منصة درسي — حضور وغياب بالـ QR وإشعارات واتساب" />
@@ -262,9 +267,11 @@
   <style>
     /* ==== إضافات نسخة Firebase ==== */
     .conn-banner {
-      position: sticky; top: 0; z-index: 60; width: 100%; text-align: center;
-      font-size: 12px; font-weight: 800; padding: 7px 12px; line-height: 1.45;
+      position: fixed; top: 0; right: 0; left: 0; z-index: 999; width: 100%; text-align: center;
+      font-size: 12.5px; font-weight: 800; padding: 8px 12px; line-height: 1.45;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.35);
     }
+    body.banner-on { padding-top: 36px; }
     .conn-local { background: #b45309; color: #fff; }
     .conn-offline { background: #9f1239; color: #fff; }
     .conn-live { background: #047857; color: #fff; }
@@ -285,6 +292,35 @@
   <div id="conn-banner" class="conn-banner conn-local">وضع محلي — البيانات على الجهاز ده بس. حط إعدادات Firebase عشان تشتغل المزامنة.</div>
 
   <!-- VIEW 1: DUAL LOGIN GATE -->
+  <div id="view-join" class="hidden" style="min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px 14px;">
+    <div style="width:100%; max-width:460px;" class="fade-in">
+      <div style="text-align:center; margin-bottom:18px;">
+        <div class="brand-icon" style="width:58px;height:58px;border-radius:18px;margin:0 auto 10px;font-size:26px;">🎓</div>
+        <h1 style="font-size:22px;font-weight:900;">تسجيل طالب جديد</h1>
+        <p id="join-teacher-line" style="font-size:13px;color:var(--text-muted);margin-top:4px;">—</p>
+      </div>
+      <div class="card" style="padding:18px;">
+        <div id="join-error" class="inline-error hidden"><span>⚠️</span><span id="join-error-text"></span></div>
+        <form id="form-join" onsubmit="handleJoinSubmit(event)">
+          <div class="field"><label>اسم الطالب بالكامل *</label><input id="join-name" class="input" required /></div>
+          <div class="field"><label>الصف *</label><input id="join-grade" class="input" required /></div>
+          <div class="field"><label>المجموعة</label><input id="join-group" class="input" /></div>
+          <div class="field"><label>ميعاد الحصة</label><input id="join-session" class="input" placeholder="مثال: السبت 4 عصرًا" /></div>
+          <div class="field"><label>رقم الطالب</label><input id="join-student-phone" class="input ltr" type="tel" /></div>
+          <div class="field"><label>رقم واتساب ولي الأمر *</label><input id="join-parent-wa" class="input ltr" type="tel" required /></div>
+          <div class="field"><label>رقم تليفون ولي الأمر</label><input id="join-parent-phone" class="input ltr" type="tel" /></div>
+          <div class="field"><label>رقم إضافي لولي الأمر</label><input id="join-parent-phone2" class="input ltr" type="tel" /></div>
+          <button type="submit" class="btn btn-primary btn-block">إرسال طلب التسجيل</button>
+        </form>
+        <div id="join-done" class="hidden" style="text-align:center;padding:14px 0;">
+          <div style="font-size:40px;">✅</div>
+          <div style="font-weight:900;margin-top:6px;">تم إرسال طلبك</div>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:6px;">المدرس هيراجع الطلب ويوافق عليه، وبعد كده تقدر تدخل بوابة الطالب.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="view-gate" style="min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px 14px;">
     <div style="width:100%; max-width:440px;" class="fade-in">
       <div style="text-align:center; margin-bottom:20px;">
@@ -454,6 +490,11 @@
               <div class="field"><label>كود الطالب (اختياري)</label><input id="stu-code" class="input ltr mono" placeholder="ST105" style="text-transform:uppercase;" /></div>
               <div class="field"><label>رقم واتساب ولي الأمر</label><input id="stu-parent" class="input ltr" type="tel" required placeholder="01012345678" /></div>
               <div class="field"><label>الصف / المجموعة</label><input id="stu-grade" class="input" required placeholder="الصف الثالث الثانوي" /></div>
+              <div class="field"><label>المجموعة (اختياري)</label><input id="stu-group" class="input" placeholder="مثال: مجموعة السبت" /></div>
+              <div class="field"><label>ميعاد الحصة (اختياري)</label><input id="stu-session" class="input" placeholder="مثال: السبت 4 عصرًا" /></div>
+              <div class="field"><label>رقم تليفون ولي الأمر (للرن - اختياري)</label><input id="stu-parent-phone" class="input ltr" type="tel" placeholder="اختياري" /></div>
+              <div class="field"><label>رقم إضافي لولي الأمر (اختياري)</label><input id="stu-parent-phone2" class="input ltr" type="tel" placeholder="اختياري" /></div>
+              <div class="field"><label>رقم الطالب (اختياري)</label><input id="stu-student-phone" class="input ltr" type="tel" placeholder="اختياري" /></div>
               <button type="submit" class="btn btn-primary btn-block">إضافة وتوليد كارت QR</button>
             </form>
           </div>
@@ -524,6 +565,23 @@
       </section>
 
       <!-- TAB: SETTINGS -->
+      <section id="ttab-requests" class="ttab-panel hidden fade-in">
+        <div class="card">
+          <h2 style="font-size:16px;font-weight:900;margin-bottom:8px;">🔗 لينك اشتراك الطلاب</h2>
+          <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">ابعت اللينك ده لولي الأمر على واتساب، وهو يسجل بيانات الطالب، والطلب يوصلك هنا للموافقة.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="join-link-input" class="input ltr mono" readonly style="flex:1;min-width:220px;" />
+            <button type="button" class="btn btn-primary" onclick="copyJoinLink()">نسخ اللينك</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <h2 style="font-size:16px;font-weight:900;">📥 طلبات التسجيل</h2>
+            <span id="req-count" class="badge badge-info">0</span>
+          </div>
+          <div id="req-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </section>
       <section id="ttab-settings" class="ttab-panel hidden fade-in">
         <div class="card" style="max-width:640px; margin:0 auto;">
           <h2 style="font-size:16px; font-weight:900; margin-bottom:4px;">⚙️ إعدادات الهوية ورسائل الواتساب</h2>
@@ -551,6 +609,7 @@
         <button class="nav-btn" data-ttab="students" onclick="switchTeacherTab('students')"><span class="nav-ico">🪪</span><span>الطلاب</span></button>
         <button class="nav-btn" data-ttab="videos" onclick="switchTeacherTab('videos')"><span class="nav-ico">🎬</span><span>الفيديوهات</span></button>
         <button class="nav-btn" data-ttab="log" onclick="switchTeacherTab('log')"><span class="nav-ico">📋</span><span>السجل</span></button>
+        <button class="nav-btn" data-ttab="requests" onclick="switchTeacherTab('requests')"><span class="nav-ico">📥</span><span>الطلبات</span><span id="req-badge" class="badge badge-danger hidden" style="margin-inline-start:4px;">0</span></button>
         <button class="nav-btn" data-ttab="settings" onclick="switchTeacherTab('settings')"><span class="nav-ico">⚙️</span><span>الإعدادات</span></button>
       </div>
     </nav>
@@ -622,6 +681,8 @@
       </div>
       <div class="no-print" style="display:flex; gap:8px; margin-top:12px;">
         <button class="btn btn-primary" style="flex:1;" onclick="window.print()">🖨️ طباعة الكارت</button>
+        <button class="btn btn-success" style="flex:1;" onclick="downloadCardImage()">⬇️ تحميل الكارت كصورة</button>
+        <button class="btn btn-ghost" id="btn-share-card" style="display:none;" onclick="shareCardImage()">📤 مشاركة</button>
         <button class="btn btn-ghost" onclick="closeModal('modal-qr-card')">إغلاق</button>
       </div>
     </div>
@@ -783,7 +844,7 @@
          teachers/{code}/videos/{videoId}         → كاش.videos[code][]
          teachers/{code}/videos/{vid}/progress/{studentId} → كاش.progress[code/vid]{}
        ============================================================ */
-    const cache = { teachers: {}, students: {}, attendance: {}, videos: {}, progress: {} };
+    const cache = { teachers: {}, students: {}, attendance: {}, videos: {}, progress: {}, requests: {} };
     let db = { teachers: {} };
     let session = null;
     let storeMode = 'local';       // local | cloud
@@ -813,9 +874,23 @@
         name: s.name || '—',
         parentPhone: s.parentPhone || '',
         grade: s.grade || '',
+        group: s.group || '',
+        sessionTime: s.sessionTime || '',
+        studentPhone: s.studentPhone || '',
+        parentPhoneCall: s.parentPhoneCall || '',
+        parentPhone2: s.parentPhone2 || '',
         history: Array.isArray(s.history) ? s.history : [],
         grades: Array.isArray(s.grades) ? s.grades : [],
         order: Number(s.order) || 0,
+      };
+    }
+    function normalizeRequest(id, data) {
+      const r = data || {};
+      return {
+        id: id,
+        name: r.name || '', grade: r.grade || '', group: r.group || '', sessionTime: r.sessionTime || '',
+        studentPhone: r.studentPhone || '', parentWa: r.parentWa || '', parentPhone: r.parentPhone || '',
+        parentPhone2: r.parentPhone2 || '', status: r.status || 'pending', order: Number(r.order) || 0,
       };
     }
     function normalizeVideo(vid, data) {
@@ -830,14 +905,16 @@
     }
 
     function rebuildDb() {
-      db = { teachers: {} };
+      db = { teachers: {}, requests: {} };
       Object.keys(cache.teachers).forEach((code) => {
         const t = Object.assign({}, cache.teachers[code]);
         t.students = (cache.students[code] || []).slice().sort((a, b) => (b.order || 0) - (a.order || 0));
         t.attendance = Object.assign({}, cache.attendance[code] || {});
         t.videos = (cache.videos[code] || []).slice().sort((a, b) => (b.order || 0) - (a.order || 0));
         t.videos.forEach((v) => { v.progress = Object.assign({}, cache.progress[code + '/' + v.id] || {}); });
+        t.requests = (cache.requests[code] || []).slice().sort((a, b) => (b.order || 0) - (a.order || 0));
         db.teachers[code] = t;
+        db.requests[code] = t.requests;
       });
     }
     function saveCache() {
@@ -849,7 +926,7 @@
         if (!raw) return false;
         const p = JSON.parse(raw);
         if (!p || !p.teachers) return false;
-        Object.assign(cache, { teachers: p.teachers || {}, students: p.students || {}, attendance: p.attendance || {}, videos: p.videos || {}, progress: p.progress || {} });
+        Object.assign(cache, { teachers: p.teachers || {}, students: p.students || {}, attendance: p.attendance || {}, videos: p.videos || {}, progress: p.progress || {}, requests: p.requests || {} });
         return Object.keys(cache.teachers).length > 0;
       } catch (e) { return false; }
     }
@@ -986,6 +1063,7 @@ const QRGen = (function () {
     const attendanceCol = (code) => teacherRef(code).collection('attendance');
     const videosCol = (code) => teacherRef(code).collection('videos');
     const progressCol = (code, vid) => videosCol(code).doc(vid).collection('progress');
+    const requestsCol = (code) => teacherRef(code).collection('requests');
 
     async function opSetTeacher(code, fields) {
       if (storeMode === 'cloud') { await teacherRef(code).set(fields, { merge: true }); return; }
@@ -1045,6 +1123,16 @@ const QRGen = (function () {
       cache.attendance[code] = Object.assign({}, cache.attendance[code] || {}, { [sid]: rec });
       rebuildDb(); saveCache(); refreshUI();
     }
+    async function opSetRequest(code, id, rec) {
+      if (storeMode === 'cloud') { await requestsCol(code).doc(id).set(rec, { merge: true }); return; }
+      cache.requests[code] = (cache.requests[code] || []).filter((r) => r.id !== id).concat([Object.assign({ id: id }, rec)]);
+      rebuildDb(); saveCache(); refreshUI();
+    }
+    async function opDeleteRequest(code, id) {
+      if (storeMode === 'cloud') { await requestsCol(code).doc(id).delete(); return; }
+      cache.requests[code] = (cache.requests[code] || []).filter((r) => r.id !== id);
+      rebuildDb(); saveCache(); refreshUI();
+    }
     async function opDeleteAttendance(code, sid) {
       if (storeMode === 'cloud') { await attendanceCol(code).doc(sid).delete(); return; }
       if (cache.attendance[code]) delete cache.attendance[code][sid];
@@ -1102,7 +1190,7 @@ const QRGen = (function () {
       dropKey('teachers/' + code);
       delete cache.teachers[code]; delete cache.students[code]; delete cache.attendance[code];
       Object.keys(cache.progress).forEach((k) => { if (k.startsWith(code + '/')) delete cache.progress[k]; });
-      delete cache.videos[code];
+      delete cache.videos[code]; delete cache.requests[code];
     }
 
     function ensureProgressSub(code, vid) {
@@ -1129,6 +1217,12 @@ const QRGen = (function () {
           const map = {};
           snap.forEach((d) => { map[d.id] = d.data(); });
           cache.attendance[code] = map;
+          rebuildDb(); saveCache(); refreshUI();
+        }, (err) => setBanner('offline', 'مشكلة في المزامنة: ' + err.message)));
+      }
+      if (!subs.has('teachers/' + code + '|requests')) {
+        subs.set('teachers/' + code + '|requests', requestsCol(code).onSnapshot((snap) => {
+          cache.requests[code] = snap.docs.map((d) => normalizeRequest(d.id, d.data()));
           rebuildDb(); saveCache(); refreshUI();
         }, (err) => setBanner('offline', 'مشكلة في المزامنة: ' + err.message)));
       }
@@ -1174,9 +1268,10 @@ const QRGen = (function () {
     function setBanner(kind, text) {
       const b = document.getElementById('conn-banner');
       if (!b) return;
-      if (!kind) { b.className = 'conn-banner hidden'; return; }
+      if (!kind) { b.className = 'conn-banner hidden'; document.body.classList.remove('banner-on'); return; }
       b.className = 'conn-banner conn-' + kind;
       b.textContent = text;
+      document.body.classList.add('banner-on');
     }
     function updateBanner() {
       if (storeMode === 'local') {
@@ -1184,7 +1279,7 @@ const QRGen = (function () {
         return;
       }
       if (!navigator.onLine) {
-        setBanner('offline', 'أوفلاين — بتعرض آخر نسخة محفوظة، وأي تعديل هيتزامن أول ما النت يرجع.');
+        setBanner('offline', 'بدون نت — التعديلات هتتزامن لما يرجع');
         return;
       }
       setBanner(null);
@@ -1452,6 +1547,9 @@ const QRGen = (function () {
       document.getElementById('t-stat-absent').textContent = total - present;
       document.getElementById('t-stat-videos').textContent = t.videos.length;
       document.getElementById('t-stu-count').textContent = `${total} طالب`;
+      const jl = document.getElementById('join-link-input');
+      if (jl) jl.value = SITE_URL + '/join?t=' + encodeURIComponent(t.code);
+      renderRequests(t);
       renderTeacherStudents(); renderTeacherVideos(); renderTeacherLog();
       setIfIdle('set-name', t.name);
       setIfIdle('set-subject', t.subject);
@@ -1506,9 +1604,21 @@ const QRGen = (function () {
     }
 
     /* ---------- التحضير ---------- */
+    const SITE_URL = 'https://darsy.surge.sh';
+    function qrPayload(code, sid) {
+      return SITE_URL + '/scan?t=' + encodeURIComponent(code) + '&s=' + encodeURIComponent(sid);
+    }
     function parseScan(raw) {
       const s = String(raw || '').trim();
       if (!s) return null;
+      if (/^https?:\/\//i.test(s)) {
+        try {
+          const u = new URL(s);
+          const t = u.searchParams.get('t'), st = u.searchParams.get('s');
+          if (t || st) return { teacherCode: cleanCode(t || ''), studentId: cleanCode(st || '') };
+        } catch (e) {}
+        return null;
+      }
       const i = s.indexOf(':');
       if (i > 0) return { teacherCode: cleanCode(s.slice(0, i)), studentId: cleanCode(s.slice(i + 1)) };
       return { teacherCode: null, studentId: cleanCode(s) };
@@ -1578,7 +1688,7 @@ const QRGen = (function () {
       if (!t.students.length) { wrap.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);">لا يوجد طلاب حالياً.</div>`; return; }
       wrap.innerHTML = t.students.map((s) => `
         <div class="card" style="display:flex; align-items:center; gap:12px;">
-          <div class="qr-box-sm" onclick="openQrPrintModal('${esc(t.code)}','${esc(s.id)}')" style="cursor:pointer;">${QRGen.toSvg(t.code + ':' + s.id, 68)}</div>
+          <div class="qr-box-sm" onclick="openQrPrintModal('${esc(t.code)}','${esc(s.id)}')" style="cursor:pointer;">${QRGen.toSvg(qrPayload(t.code, s.id), 68)}</div>
           <div style="flex:1; min-width:0;">
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;"><strong>${esc(s.name)}</strong><span class="badge badge-info mono ltr">${esc(s.id)}</span></div>
             <div style="font-size:12px; color:var(--text-muted);">${esc(s.grade)}</div>
@@ -1591,6 +1701,64 @@ const QRGen = (function () {
           </div>
         </div>`).join('');
     }
+    function renderRequests(t) {
+      const list = (t.requests || []);
+      const pending = list.filter((r) => r.status === 'pending');
+      const badge = document.getElementById('req-badge');
+      if (badge) { badge.textContent = pending.length; badge.classList.toggle('hidden', pending.length === 0); }
+      const cnt = document.getElementById('req-count');
+      if (cnt) cnt.textContent = pending.length + ' جديد / ' + list.length;
+      const box = document.getElementById('req-list');
+      if (!box) return;
+      if (!list.length) { box.innerHTML = '<div class="hint-line" style="text-align:center;">مفيش طلبات لسه.</div>'; return; }
+      box.innerHTML = list.map((r) => {
+        const st = r.status === 'pending' ? '<span class="badge badge-warning">جديد</span>'
+          : (r.status === 'accepted' ? '<span class="badge badge-success">تم القبول</span>' : '<span class="badge badge-danger">مرفوض</span>');
+        const lines = [];
+        lines.push('الصف: ' + esc(r.grade || '—'));
+        if (r.group) lines.push('المجموعة: ' + esc(r.group));
+        if (r.sessionTime) lines.push('الميعاد: ' + esc(r.sessionTime));
+        lines.push('واتساب ولي الأمر: ' + esc(r.parentWa || '—'));
+        if (r.parentPhone) lines.push('تليفون ولي الأمر: ' + esc(r.parentPhone));
+        if (r.parentPhone2) lines.push('رقم إضافي: ' + esc(r.parentPhone2));
+        if (r.studentPhone) lines.push('رقم الطالب: ' + esc(r.studentPhone));
+        return '<div class="card" style="padding:12px;">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;"><strong>' + esc(r.name) + '</strong>' + st + '</div>'
+          + '<div style="font-size:12.5px;color:var(--text-muted);line-height:1.9;">' + lines.join(' • ') + '</div>'
+          + (r.status === 'pending'
+              ? '<div style="display:flex;gap:8px;margin-top:10px;"><button class="btn btn-success btn-sm" style="flex:1;" data-accept="' + esc(r.id) + '">قبول</button><button class="btn btn-danger btn-sm" data-reject="' + esc(r.id) + '">رفض</button></div>'
+              : '')
+          + '</div>';
+      }).join('');
+      box.querySelectorAll('[data-accept]').forEach((b) => b.addEventListener('click', () => acceptRequest(b.getAttribute('data-accept'))));
+      box.querySelectorAll('[data-reject]').forEach((b) => b.addEventListener('click', () => rejectRequest(b.getAttribute('data-reject'))));
+    }
+    function copyJoinLink() {
+      const t = getActiveTeacher(); if (!t) return;
+      const url = SITE_URL + '/join?t=' + encodeURIComponent(t.code);
+      const inp = document.getElementById('join-link-input');
+      if (inp) inp.value = url;
+      copyText(url, 'تم نسخ لينك الاشتراك');
+    }
+    async function acceptRequest(id) {
+      const t = getActiveTeacher(); if (!t) return;
+      const r = (t.requests || []).find((x) => x.id === id); if (!r) return;
+      const newId = genStudentCode(t.students.map((x) => x.id));
+      try {
+        await opSetStudent(t.code, {
+          id: newId, name: r.name, grade: r.grade, group: r.group, sessionTime: r.sessionTime,
+          parentPhone: r.parentWa, parentPhoneCall: r.parentPhone, parentPhone2: r.parentPhone2, studentPhone: r.studentPhone,
+          history: [], grades: [], order: Date.now(),
+        });
+        await opSetRequest(t.code, id, { status: 'accepted', studentId: newId });
+        showToast('تم قبول ' + r.name + ' بكود ' + newId);
+      } catch (e) { showToast('تعذر القبول: ' + e.message, 'error'); }
+    }
+    async function rejectRequest(id) {
+      const t = getActiveTeacher(); if (!t) return;
+      try { await opSetRequest(t.code, id, { status: 'rejected' }); showToast('تم رفض الطلب', 'info'); }
+      catch (e) { showToast('تعذر الرفض: ' + e.message, 'error'); }
+    }
     async function handleAddStudent(e) {
       e.preventDefault();
       const t = getActiveTeacher();
@@ -1602,6 +1770,11 @@ const QRGen = (function () {
         name: document.getElementById('stu-name').value.trim(),
         parentPhone: document.getElementById('stu-parent').value.trim(),
         grade: document.getElementById('stu-grade').value.trim(),
+        group: (document.getElementById('stu-group') || {}).value || '',
+        sessionTime: (document.getElementById('stu-session') || {}).value || '',
+        parentPhoneCall: (document.getElementById('stu-parent-phone') || {}).value || '',
+        parentPhone2: (document.getElementById('stu-parent-phone2') || {}).value || '',
+        studentPhone: (document.getElementById('stu-student-phone') || {}).value || '',
         history: [], grades: [], order: Date.now(),
       };
       e.target.reset();
@@ -1616,13 +1789,73 @@ const QRGen = (function () {
         catch (err) { showToast('تعذر الحذف: ' + err.message, 'error'); }
       });
     }
+    /* ===== كارت الطالب كصورة PNG ===== */
+    function buildCardBlob() {
+      return new Promise((resolve, reject) => {
+        const t = getActiveTeacher(); if (!t) return reject(new Error('no teacher'));
+        const name = document.getElementById('pc-name').textContent;
+        const code = document.getElementById('pc-code').textContent;
+        const svg = document.getElementById('pc-qr').innerHTML;
+        const W = 760, H = 1060;
+        const cv = document.createElement('canvas');
+        cv.width = W; cv.height = H;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(24, 24, W - 48, H - 48);
+        ctx.fillStyle = '#6366f1'; ctx.fillRect(24, 24, W - 48, 12);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 34px Arial';
+        ctx.fillText('Darsy', W / 2, 108);
+        ctx.fillStyle = '#475569'; ctx.font = 'bold 22px Arial';
+        ctx.fillText(t.center || '', W / 2, 146);
+        const img = new Image();
+        img.onload = () => {
+          const q = 320;
+          ctx.fillStyle = '#ffffff'; ctx.fillRect((W - q) / 2 - 10, 190, q + 20, q + 20);
+          ctx.drawImage(img, (W - q) / 2, 200, q, q);
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 32px Arial';
+          ctx.fillText(name, W / 2, 600);
+          ctx.fillStyle = '#4338ca'; ctx.font = 'bold 26px monospace';
+          ctx.fillText(code, W / 2, 650);
+          ctx.fillStyle = '#64748b'; ctx.font = 'bold 20px Arial';
+          ctx.fillText(t.subject || '', W / 2, 700);
+          ctx.fillStyle = '#94a3b8'; ctx.font = '18px Arial';
+          ctx.fillText('امسح الكود بكاميرا المدرس لتسجيل الحضور', W / 2, 760);
+          ctx.fillStyle = '#e2e8f0'; ctx.fillRect(60, 800, W - 120, 2);
+          ctx.fillStyle = '#94a3b8'; ctx.font = '18px monospace';
+          ctx.fillText('darsy.surge.sh', W / 2, 860);
+          cv.toBlob((blob) => blob ? resolve({ blob: blob, code: code }) : reject(new Error('toBlob failed')), 'image/png');
+        };
+        img.onerror = () => reject(new Error('qr image failed'));
+        img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+      });
+    }
+    async function downloadCardImage() {
+      try {
+        const r = await buildCardBlob();
+        const url = URL.createObjectURL(r.blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'darsy-card-' + r.code + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast('تم تنزيل كارت الطالب كصورة');
+      } catch (e) { showToast('تعذر إنشاء الصورة: ' + e.message, 'error'); }
+    }
+    async function shareCardImage() {
+      try {
+        const r = await buildCardBlob();
+        const file = new File([r.blob], 'darsy-card-' + r.code + '.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'كارت الطالب' });
+        else await downloadCardImage();
+      } catch (e) { showToast('تعذر المشاركة: ' + e.message, 'error'); }
+    }
     function openQrPrintModal(tc, sid) {
       const t = db.teachers[tc], s = t && t.students.find((x) => x.id === sid); if (!s) return;
       document.getElementById('pc-center').textContent = `${t.center} • ${t.name}`;
       document.getElementById('pc-name').textContent = s.name;
       document.getElementById('pc-grade').textContent = s.grade;
       document.getElementById('pc-code').textContent = s.id;
-      document.getElementById('pc-qr').innerHTML = QRGen.toSvg(t.code + ':' + s.id, 176);
+      document.getElementById('pc-qr').innerHTML = QRGen.toSvg(qrPayload(t.code, s.id), 176);
       openModal('modal-qr-card');
     }
 
@@ -1788,7 +2021,7 @@ const QRGen = (function () {
       document.getElementById('s-card-name').textContent = s.name;
       document.getElementById('s-card-meta').textContent = `${s.grade} • ${t.subject} (${t.center})`;
       document.getElementById('s-profile-code').textContent = s.id;
-      document.getElementById('s-profile-qr').innerHTML = QRGen.toSvg(t.code + ':' + s.id, 180);
+      document.getElementById('s-profile-qr').innerHTML = QRGen.toSvg(qrPayload(t.code, s.id), 180);
       const hist = s.history || [], pDays = hist.filter((h) => h.status === 'present').length;
       document.getElementById('s-stat-rate').textContent = `${hist.length ? Math.round((pDays / hist.length) * 100) : (t.attendance[s.id] && isToday(t.attendance[s.id].date) ? 100 : 0)}%`;
       document.getElementById('s-stat-today').innerHTML = (t.attendance[s.id] && isToday(t.attendance[s.id].date))
@@ -1866,6 +2099,7 @@ const QRGen = (function () {
 
     function boot() {
       session = loadSession();
+      if (/\/join\/?$/.test(location.pathname)) { initJoinRoute(); return; }
       const willUseCloud = configFilled() && !!window.firebase;
       const hadCache = loadCache();
       rebuildDb();
@@ -1874,6 +2108,7 @@ const QRGen = (function () {
       updateBanner();
       window.addEventListener('online', updateBanner);
       window.addEventListener('offline', updateBanner);
+      initScanRoute();
       if (!configFilled()) { updateBanner(); return; }
       if (!window.firebase) {
         setBanner('local', 'مكتبة Firebase مش محمّلة (يمكن النت قطع) — شغال وضع محلي على الجهاز ده.');
@@ -1887,7 +2122,108 @@ const QRGen = (function () {
         rebuildDb(); refreshUI();
       }
     }
+    /* ===== /scan?t=&s= : لينك كارت الطالب يسجل الحضور فورًا ===== */
+    async function initScanRoute() {
+      if (!/\/scan\/?$/.test(location.pathname)) return;
+      const q = new URLSearchParams(location.search);
+      const tc = cleanCode(q.get('t') || ''), sc = cleanCode(q.get('s') || '');
+      if (!tc || !sc) { showToast('لينك QR غير صالح', 'error'); return; }
+      if (!session || session.role !== 'teacher' || session.teacherCode !== tc) {
+        setGateError('سجل دخول كمدرس الأول عشان تسجل الحضور.');
+        switchGateMode('teacher');
+        const el = document.getElementById('gate-teacher-code');
+        if (el) el.value = tc;
+        return;
+      }
+      const ready = await waitCloudReady(7000);
+      if (!ready) {
+        scanOverlay(false, null, null, tc, 'مش متصل بقاعدة البيانات دلوقتي — الحضور مش هيتسجل. جرّب تاني بعد ما النت يرجع.');
+        return;
+      }
+      await scanCheckIn(tc, sc);
+    }
+    async function waitCloudReady(ms) {
+      const t0 = Date.now();
+      while (!cloudReady && Date.now() - t0 < ms) await new Promise((r) => setTimeout(r, 200));
+      return cloudReady && storeMode === 'cloud';
+    }
+    async function scanCheckIn(tc, sc) {
+      let ok = false;
+      try { ok = await markStudentPresent(tc + ':' + sc); } catch (e) { ok = false; }
+      const t = db.teachers[tc];
+      const st = t ? t.students.find((x) => x.id.toLowerCase() === sc.toLowerCase()) : null;
+      const rec = (t && st) ? t.attendance[st.id] : null;
+      scanOverlay(ok, st, rec, tc, ok ? '' : 'الطالب مش موجود عند المدرس ' + tc);
+    }
+    function scanOverlay(ok, st, rec, tc, msg) {
+      const overlay = document.createElement('div');
+      overlay.setAttribute('data-scan-overlay', '1');
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(4,8,18,0.94);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;';
+      overlay.innerHTML = '<div class="card" style="max-width:420px;width:100%;text-align:center;">'
+        + '<div style="font-size:46px;">' + (ok ? '✅' : '⚠️') + '</div>'
+        + '<h2 style="font-size:18px;font-weight:900;margin:8px 0;">' + (ok ? 'تم تسجيل الحضور' : 'مقدرتش أسجل الحضور') + '</h2>'
+        + (st ? '<div style="font-size:16px;font-weight:900;">' + esc(st.name) + '</div><div class="mono ltr" style="color:#a5b4fc;font-weight:800;margin:4px 0 6px;">' + esc(st.id) + '</div><div style="font-size:12.5px;color:var(--text-muted);">' + esc((rec && rec.time) || getTimeAr()) + ' • ' + esc(st.grade || '') + '</div>'
+             : '<div style="font-size:13px;color:var(--text-muted);">' + esc(msg || '') + '</div>')
+        + '<div style="display:flex;gap:8px;margin-top:18px;">'
+        + '<button type="button" class="btn btn-primary" style="flex:1" data-act="again">تحضير طالب تاني</button>'
+        + '<button type="button" class="btn btn-ghost" data-act="close">إغلاق</button>'
+        + '</div></div>';
+      overlay.querySelector('[data-act="again"]').addEventListener('click', () => { overlay.remove(); switchTeacherTab('scanner'); });
+      overlay.querySelector('[data-act="close"]').addEventListener('click', () => overlay.remove());
+      document.body.appendChild(overlay);
+    }
+    /* ===== /join?t= : تسجيل طالب جديد من برا (طلب بانتظار الموافقة) ===== */
+    async function initJoinRoute() {
+      ['view-gate', 'view-admin', 'view-teacher', 'view-student'].forEach((id) => {
+        const el = document.getElementById(id); if (el) el.classList.add('hidden');
+      });
+      const vj = document.getElementById('view-join');
+      if (vj) vj.classList.remove('hidden');
+      const q = new URLSearchParams(location.search);
+      const tc = cleanCode(q.get('t') || '');
+      if (!tc) { joinError('لينك غير صالح — مفيش كود مدرس.'); return; }
+      const line = document.getElementById('join-teacher-line');
+      if (line) line.textContent = 'كود المدرس: ' + tc;
+      if (!fdb && configFilled() && window.firebase) { try { startCloud(); } catch (e) {} }
+      const ready = await waitCloudReady(9000);
+      const t = db.teachers[tc];
+      if (t && line) line.textContent = 'المدرس: ' + t.name + (t.center ? ' • ' + t.center : '');
+      else if (ready) joinError('كود المدرس غير صحيح — اتأكد من اللينك.');
+    }
+    function joinError(msg) {
+      const b = document.getElementById('join-error'), t = document.getElementById('join-error-text');
+      if (b && t) { t.textContent = msg; b.classList.remove('hidden'); }
+    }
+    async function handleJoinSubmit(e) {
+      e.preventDefault();
+      const q = new URLSearchParams(location.search);
+      const tc = cleanCode(q.get('t') || '');
+      const val = (id) => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+      const name = val('join-name'), grade = val('join-grade'), wa = val('join-parent-wa');
+      if (!tc) return joinError('لينك غير صالح.');
+      if (!name || !grade || !wa) return joinError('اكمل اسم الطالب والصف ورقم واتساب ولي الأمر.');
+      if (!fdb && configFilled() && window.firebase) { try { startCloud(); } catch (e) {} }
+      const ready = await waitCloudReady(9000);
+      if (!ready) return joinError('مش متصل بقاعدة البيانات — جرّب تاني بعد ما النت يرجع.');
+      if (!db.teachers[tc]) return joinError('كود المدرس غير صحيح.');
+      try {
+        await requestsCol(tc).add({
+          name: name, grade: grade, group: val('join-group'), sessionTime: val('join-session'),
+          studentPhone: val('join-student-phone'), parentWa: wa, parentPhone: val('join-parent-phone'),
+          parentPhone2: val('join-parent-phone2'), status: 'pending', order: Date.now(),
+        });
+        document.getElementById('form-join').classList.add('hidden');
+        document.getElementById('join-done').classList.remove('hidden');
+      } catch (err) { joinError('تعذر إرسال الطلب: ' + err.message); }
+    }
     window.addEventListener('DOMContentLoaded', boot);
+
+    /* service worker: التطبيق يفتح من غير نت */
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
 
   </script>
 </body>

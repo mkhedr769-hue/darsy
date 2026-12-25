@@ -487,14 +487,14 @@
             <h2 style="font-size:16px; font-weight:900; margin-bottom:10px;">➕ إضافة طالب جديد</h2>
             <form id="form-add-student" onsubmit="handleAddStudent(event)">
               <div class="field"><label>اسم الطالب بالكامل</label><input id="stu-name" class="input" required placeholder="مثال: أحمد مصطفى كامل" /></div>
-              <div class="field"><label>كود الطالب (اختياري)</label><input id="stu-code" class="input ltr mono" placeholder="ST105" style="text-transform:uppercase;" /></div>
+              <div class="field"><label>كود الطالب (يتولّد تلقائيًا لو سيبته فاضي)</label><input id="stu-code" class="input ltr mono" placeholder="ST105" style="text-transform:uppercase;" /></div>
+              <div class="field"><label>رقم تليفون ولي الأمر (للرن)</label><input id="stu-parent-phone" class="input ltr" type="tel" placeholder="01xxxxxxxxx" /></div>
               <div class="field"><label>رقم واتساب ولي الأمر</label><input id="stu-parent" class="input ltr" type="tel" required placeholder="01012345678" /></div>
-              <div class="field"><label>الصف / المجموعة</label><input id="stu-grade" class="input" required placeholder="الصف الثالث الثانوي" /></div>
-              <div class="field"><label>المجموعة (اختياري)</label><input id="stu-group" class="input" placeholder="مثال: مجموعة السبت" /></div>
-              <div class="field"><label>ميعاد الحصة (اختياري)</label><input id="stu-session" class="input" placeholder="مثال: السبت 4 عصرًا" /></div>
-              <div class="field"><label>رقم تليفون ولي الأمر (للرن - اختياري)</label><input id="stu-parent-phone" class="input ltr" type="tel" placeholder="اختياري" /></div>
-              <div class="field"><label>رقم إضافي لولي الأمر (اختياري)</label><input id="stu-parent-phone2" class="input ltr" type="tel" placeholder="اختياري" /></div>
-              <div class="field"><label>رقم الطالب (اختياري)</label><input id="stu-student-phone" class="input ltr" type="tel" placeholder="اختياري" /></div>
+              <div class="field"><label>رقم إضافي لولي الأمر</label><input id="stu-parent-phone2" class="input ltr" type="tel" placeholder="01xxxxxxxxx" /></div>
+              <div class="field"><label>رقم الطالب</label><input id="stu-student-phone" class="input ltr" type="tel" placeholder="01xxxxxxxxx" /></div>
+              <div class="field"><label>الصف</label><input id="stu-grade" class="input" required placeholder="الصف الثالث الثانوي" /></div>
+              <div class="field"><label>المجموعة</label><input id="stu-group" class="input" placeholder="مثال: مجموعة السبت" /></div>
+              <div class="field"><label>ميعاد الحصة</label><input id="stu-session" class="input" placeholder="مثال: السبت 4 عصرًا" /></div>
               <button type="submit" class="btn btn-primary btn-block">إضافة وتوليد كارت QR</button>
             </form>
           </div>

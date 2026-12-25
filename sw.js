@@ -1,4 +1,4 @@
-const CACHE = 'darsy-1798229906';
+const CACHE = 'darsy-1798231409';
 const ASSETS = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {

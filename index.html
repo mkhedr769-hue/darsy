@@ -1139,14 +1139,29 @@ const QRGen = (function () {
       rebuildDb(); saveCache(); refreshUI();
     }
     async function opClearAttendanceAll(code) {
+      const today = todayIso();
       if (storeMode === 'cloud') {
         const snap = await attendanceCol(code).get();
         const batch = fdb.batch();
         snap.forEach((d) => batch.delete(d.ref));
         await batch.commit();
+        const stuSnap = await studentsCol(code).get();
+        const batch2 = fdb.batch();
+        let touched = false;
+        stuSnap.forEach((d) => {
+          const hist = (d.data().history || []);
+          if (hist.some((h) => h && h.date === today)) {
+            batch2.update(d.ref, { history: hist.filter((h) => !(h && h.date === today)) });
+            touched = true;
+          }
+        });
+        if (touched) await batch2.commit();
         return;
       }
       cache.attendance[code] = {};
+      (cache.students[code] || []).forEach((s) => {
+        s.history = (s.history || []).filter((h) => !(h && h.date === today));
+      });
       rebuildDb(); saveCache(); refreshUI();
     }
     async function opSetVideo(code, video) {
@@ -2141,6 +2156,7 @@ const QRGen = (function () {
         return;
       }
       await scanCheckIn(tc, sc);
+      try { history.replaceState({}, '', '/scan?done=1'); } catch (e) {}
     }
     async function waitCloudReady(ms) {
       const t0 = Date.now();
@@ -2148,20 +2164,22 @@ const QRGen = (function () {
       return cloudReady && storeMode === 'cloud';
     }
     async function scanCheckIn(tc, sc) {
-      let ok = false;
-      try { ok = await markStudentPresent(tc + ':' + sc); } catch (e) { ok = false; }
       const t = db.teachers[tc];
       const st = t ? t.students.find((x) => x.id.toLowerCase() === sc.toLowerCase()) : null;
+      const rec0 = (t && st) ? t.attendance[st.id] : null;
+      const already = Boolean(rec0 && isToday(rec0.date));
+      let ok = already;
+      if (!already) { try { ok = await markStudentPresent(tc + ':' + sc); } catch (e) { ok = false; } }
       const rec = (t && st) ? t.attendance[st.id] : null;
-      scanOverlay(ok, st, rec, tc, ok ? '' : 'الطالب مش موجود عند المدرس ' + tc);
+      scanOverlay(ok, st, rec, tc, ok ? '' : 'الطالب مش موجود عند المدرس ' + tc, already);
     }
-    function scanOverlay(ok, st, rec, tc, msg) {
+    function scanOverlay(ok, st, rec, tc, msg, already) {
       const overlay = document.createElement('div');
       overlay.setAttribute('data-scan-overlay', '1');
       overlay.style.cssText = 'position:fixed;inset:0;background:rgba(4,8,18,0.94);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;';
       overlay.innerHTML = '<div class="card" style="max-width:420px;width:100%;text-align:center;">'
         + '<div style="font-size:46px;">' + (ok ? '✅' : '⚠️') + '</div>'
-        + '<h2 style="font-size:18px;font-weight:900;margin:8px 0;">' + (ok ? 'تم تسجيل الحضور' : 'مقدرتش أسجل الحضور') + '</h2>'
+        + '<h2 style="font-size:18px;font-weight:900;margin:8px 0;">' + (already ? 'مسجل بالفعل النهاردة' : (ok ? 'تم تسجيل الحضور' : 'مقدرتش أسجل الحضور')) + '</h2>'
         + (st ? '<div style="font-size:16px;font-weight:900;">' + esc(st.name) + '</div><div class="mono ltr" style="color:#a5b4fc;font-weight:800;margin:4px 0 6px;">' + esc(st.id) + '</div><div style="font-size:12.5px;color:var(--text-muted);">' + esc((rec && rec.time) || getTimeAr()) + ' • ' + esc(st.grade || '') + '</div>'
              : '<div style="font-size:13px;color:var(--text-muted);">' + esc(msg || '') + '</div>')
         + '<div style="display:flex;gap:8px;margin-top:18px;">'

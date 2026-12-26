@@ -899,6 +899,7 @@
 
     <!-- Firebase (compat build) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 
   <script>
@@ -1387,7 +1388,9 @@ const QRGen = (function () {
           rebuildDb(); saveCache(); refreshUI();
         }, (err) => setBanner('offline', 'مشكلة في المزامنة: ' + err.message)));
       }
-      if (!subs.has('teachers/' + code + '|requests')) {
+      /* الطالب مش مسموح له يقرأ طلبات الاشتراك */
+      const isStudentSession = Boolean(session && session.role === 'student');
+      if (!isStudentSession && !subs.has('teachers/' + code + '|requests')) {
         subs.set('teachers/' + code + '|requests', requestsCol(code).onSnapshot((snap) => {
           cache.requests[code] = snap.docs.map((d) => normalizeRequest(d.id, d.data()));
           rebuildDb(); saveCache(); refreshUI();
@@ -1406,9 +1409,67 @@ const QRGen = (function () {
       }
     }
 
-    function startCloud() {
+    /* ===== Firebase Auth: كل مدرس وكل طالب ليه حساب على السيرفر =====
+       المدرس: إيميل = كود المدرس + باسورده اللي هو عارفه.
+       الطالب: إيميل وباسورد مشتقين من كود المدرس + كود الطالب (نفس الكودين اللي على الكارت). */
+    let auth = null;
+    function ensureAuth() { return Promise.resolve(auth && auth.currentUser ? auth.currentUser : null); }
+    function isAuthErrNotFound(c) {
+      return c === 'auth/user-not-found' || c === 'auth/invalid-credential' || c === 'auth/invalid-login-credentials' || c === 'auth/wrong-password';
+    }
+    async function teacherAuthSignIn(code, pw, allowCreate) {
+      if (!auth) return null;
+      const email = String(code).toLowerCase() + '@darsy.app';
+      try {
+        await auth.signInWithEmailAndPassword(email, pw);
+      } catch (e) {
+        const c = (e && e.code) || '';
+        if (isAuthErrNotFound(c)) {
+          if (!allowCreate) throw new Error('الباسورد غلط.');
+          try { await auth.createUserWithEmailAndPassword(email, pw); }
+          catch (e2) {
+            if ((e2 && e2.code) === 'auth/email-already-in-use') throw new Error('الباسورد مش مطابق لحساب المدرس على السيرفر.');
+            throw e2;
+          }
+        } else if (c === 'auth/too-many-requests') {
+          throw new Error('محاولات كتير غلط — استنى شوية وجرّب تاني.');
+        } else { throw e; }
+      }
+      return auth.currentUser;
+    }
+    async function studentAuthSignIn(tc, sc) {
+      if (!auth) return null;
+      const email = ('s.' + tc + '.' + sc).toLowerCase() + '@darsy.app';
+      const pw = 'darsy-' + String(tc).toUpperCase() + '-' + String(sc).toUpperCase() + '-2026';
+      try {
+        await auth.signInWithEmailAndPassword(email, pw);
+      } catch (e) {
+        const c = (e && e.code) || '';
+        if (isAuthErrNotFound(c)) {
+          try { await auth.createUserWithEmailAndPassword(email, pw); }
+          catch (e2) { if ((e2 && e2.code) === 'auth/email-already-in-use') throw new Error('كود الطالب مش مطابق — كلّم المدرس.'); throw e2; }
+        } else if (c === 'auth/too-many-requests') {
+          throw new Error('محاولات كتير غلط — استنى شوية وجرّب تاني.');
+        } else { throw e; }
+      }
+      return auth.currentUser;
+    }
+    async function claimStudent(code, sid) {
+      const u = await ensureAuth();
+      if (!u) return null;
+      try { await fdb.collection('members').doc(u.uid).set({ teacherCode: code, studentId: sid, at: Date.now() }, { merge: true }); } catch (e) { console.warn('member write', e && e.message); }
+      try { await studentsCol(code).doc(sid).set({ uid: u.uid }, { merge: true }); } catch (e) { console.warn('student uid write', e && e.message); }
+      return u.uid;
+    }
+
+    function restartCloudSubs() {
+      try { subs.forEach((unsub) => { try { unsub(); } catch (e) {} }); subs.clear(); } catch (e) {}
+      try { startCloud(); } catch (e) {}
+    }
+    async function startCloud() {
       storeMode = 'cloud';
       if (typeof firebase.initializeApp === 'function' && (!firebase.apps || !firebase.apps.length)) firebase.initializeApp(firebaseConfig);
+      try { auth = firebase.auth(); } catch (e) { auth = null; }
       fdb = firebase.firestore();
       // أوفلاين: كاش Firestore نفسه + طابور كتابة لما النت يرجع
       try { fdb.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (e) {}
@@ -1418,7 +1479,8 @@ const QRGen = (function () {
           const code = doc.id;
           seen[code] = true;
           cache.teachers[code] = normalizeTeacher(code, doc.data());
-          ensureTeacherSubs(code);
+          /* بنسمع تفاصيل المدرس النشط بس (أو كلهم للأدمن) — القواعد بتمنع غير كده */
+          if (session && (session.role === 'admin' || session.teacherCode === code)) ensureTeacherSubs(code);
         });
         Object.keys(cache.teachers).forEach((code) => { if (!seen[code]) dropTeacher(code); });
         cloudReady = true;
@@ -1556,16 +1618,50 @@ const QRGen = (function () {
       setGateError('');
       const code = cleanCode(raw);
       if (!code) return setGateError('أدخل كود المدرس أو كود الإدارة.');
-      if (code === 'DARSY') { saveSession({ role: 'admin', teacherCode: null, studentId: null }); return restoreSessionView(); }
+      if (code === 'DARSY') {
+        const apw = String(rawPw == null ? '' : rawPw);
+        if (!apw) return setGateError('أدخل باسورد الإدارة.');
+        if (storeMode === 'cloud') {
+          try { await auth.signInWithEmailAndPassword('admin@darsy.app', apw); }
+          catch (e) { return setGateError('باسورد الإدارة غلط.'); }
+        }
+        saveSession({ role: 'admin', teacherCode: null, studentId: null });
+        try { restartCloudSubs(); } catch (e) {}
+        return restoreSessionView();
+      }
       const t = db.teachers[code];
       if (!t) return setGateError(`كود المدرس "${code}" غير صحيح.`);
       if (t.status === 'suspended') return setGateError(`حساب المدرس "${t.name}" متوقف حالياً.`);
       const pw = String(rawPw == null ? '' : rawPw);
       if (!pw) return setGateError('أدخل باسورد المدرس.');
-      if (!t.pwHash || !t.pwSalt) return setGateError('المدرس ده لسه ملهوش باسورد — اطلب من الإدارة تعيين باسورد.');
-      let ok = false;
-      try { ok = (await hashPassword(pw, t.pwSalt)) === t.pwHash; } catch (e) { return setGateError('تعذر التحقق من الباسورد: ' + e.message); }
-      if (!ok) return setGateError('الباسورد غلط.');
+      const hasLocalHash = Boolean(t.pwHash && t.pwSalt);
+      const migrated = Boolean(storeMode === 'cloud' && (t.ownerUid || !hasLocalHash));
+      if (!migrated) {
+        /* الحسابات القديمة: بنتحقق من الهاش المحلي مرة أخيرة، وبعد كده الحساب بيتحوّل لهوية على السيرفر */
+        if (!t.pwHash || !t.pwSalt) return setGateError('المدرس ده لسه ملهوش باسورد — اطلب من الإدارة تعيين باسورد.');
+        let ok = false;
+        try { ok = (await hashPassword(pw, t.pwSalt)) === t.pwHash; } catch (e) { return setGateError('تعذر التحقق من الباسورد: ' + e.message); }
+        if (!ok) return setGateError('الباسورد غلط.');
+      }
+      if (storeMode === 'cloud') {
+        let uid = null;
+        try {
+          const u = await teacherAuthSignIn(code, pw, !t.ownerUid);
+          uid = u && u.uid;
+        } catch (e) { return setGateError(e && e.message ? e.message : 'تعذر تسجيل الدخول على السيرفر.'); }
+        if (uid && !t.ownerUid) {
+          try {
+            await opSetTeacher(code, { ownerUid: uid });
+            /* بعد الهجرة مفيش داعي نخزّن هاش الباسورد في قاعدة البيانات */
+            await opSetTeacher(code, {
+              pwHash: firebase.firestore.FieldValue.delete(),
+              pwSalt: firebase.firestore.FieldValue.delete(),
+            });
+          } catch (e) {}
+        }
+        try { ensureTeacherSubs(code); } catch (e) {}
+        try { restartCloudSubs(); } catch (e) {}
+      }
       saveSession({ role: 'teacher', teacherCode: code, studentId: null });
       restoreSessionView(); showToast(`أهلاً بك يا ${t.name}`);
     }
@@ -1578,15 +1674,31 @@ const QRGen = (function () {
       e.preventDefault();
       attemptStudentLogin(document.getElementById('gate-stu-teacher-code').value, document.getElementById('gate-stu-code').value);
     }
-    function attemptStudentLogin(rawT, rawS) {
+    async function attemptStudentLogin(rawT, rawS) {
       setGateError('');
       const tc = cleanCode(rawT), sc = cleanCode(rawS);
       if (!tc || !sc) return setGateError('أدخل كود المدرس وكود الطالب معاً.');
       const t = db.teachers[tc];
       if (!t) return setGateError(`كود المدرس "${tc}" غير موجود.`);
       if (t.status === 'suspended') return setGateError('منصة المدرس متوقفة حالياً.');
-      const s = t.students.find((x) => x.id.toUpperCase() === sc);
+      let s = t.students.find((x) => x.id.toUpperCase() === sc);
+      if (storeMode === 'cloud') {
+        /* هوية الطالب على السيرفر الأول، وبعدها قراءة سجله */
+        try { await studentAuthSignIn(tc, sc); }
+        catch (e) { return setGateError(e && e.message ? e.message : 'تعذر تسجيل الدخول.'); }
+        if (!s) {
+          try {
+            const snap = await fdb.collection('teachers').doc(tc).collection('students').doc(sc).get();
+            if (snap.exists) s = normalizeStudent(snap.id, snap.data());
+          } catch (e) {}
+        }
+      }
       if (!s) return setGateError(`كود الطالب "${sc}" غير مسجل عند ${t.name}.`);
+      if (storeMode === 'cloud') {
+        await claimStudent(tc, s.id);
+        try { ensureTeacherSubs(tc); } catch (e) {}
+        try { restartCloudSubs(); } catch (e) {}
+      }
       saveSession({ role: 'student', teacherCode: tc, studentId: s.id });
       restoreSessionView(); showToast(`أهلاً بك يا ${s.name}`);
     }

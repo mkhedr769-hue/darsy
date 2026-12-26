@@ -325,6 +325,11 @@
     /* ==== مشغل الفيديو: ملء الشاشة + الإعدادات ==== */
     #vp-stage { position: relative; background: #000; border-radius: 14px; overflow: hidden; }
     #vp-stage #vp-video { width: 100%; max-height: 340px; display: block; background: #000; border-radius: 14px; }
+    #vp-stage.frame-mode { height: 340px; }
+    #vp-stage.frame-mode:fullscreen, #vp-stage.frame-mode:-webkit-full-screen { height: 100vh; }
+    #vp-frame-wrap { position: absolute; inset: 0; background: #000; }
+    #vp-frame-wrap iframe, #vp-frame-wrap > div { width: 100%; height: 100%; border: 0; display: block; }
+    .vp-mark { position: absolute; z-index: 6; pointer-events: none; font-size: 11.5px; font-weight: 800; color: rgba(255,255,255,.78); background: rgba(15,23,42,.38); padding: 4px 9px; border-radius: 999px; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.6); transition: left .9s ease, top .9s ease; left: 12px; top: 12px; }
     .vp-float {
       position: absolute; top: 8px; z-index: 6; border: 0; cursor: pointer;
       background: var(--float-bg); color: #fff; font-size: 15px; line-height: 1;
@@ -349,6 +354,7 @@
     }
     .vp-chip.on { background: #4f46e5; border-color: #6366f1; color: #fff; }
     .vp-chip:disabled { opacity: 0.38; cursor: not-allowed; }
+    .btn:disabled, .btn[disabled] { opacity: 0.5; cursor: not-allowed; filter: grayscale(0.35); }
     .vp-note { font-size: 10.5px; color: var(--warn-soft); margin-top: 7px; line-height: 1.5; font-weight: 700; }
     #vp-stage:fullscreen, #vp-stage:-webkit-full-screen {
       width: 100vw; height: 100vh; border-radius: 0; display: flex; align-items: center; justify-content: center;
@@ -662,10 +668,16 @@
               </div>
               <div class="field">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                  <label style="margin:0;">أو رابط MP4 مباشر</label>
+                  <label style="margin:0;">رابط الفيديو (YouTube / Google Drive / MP4)</label>
                   <button type="button" class="btn btn-ghost btn-sm" onclick="fillSampleMp4()">رابط تجريبي جاهز</button>
                 </div>
-                <input id="vid-url" class="input ltr" type="url" placeholder="https://.../video.mp4" />
+                <input id="vid-url" class="input ltr" type="url" oninput="vidUrlChanged()" placeholder="https://youtu.be/... أو https://drive.google.com/file/d/... أو رابط MP4" />
+                <div class="hint-line">بيتعرف على النوع لوحده. لو الفيديو على يوتيوب خليه Unlisted، ولو على درايف خليه "أي حد عنده الرابط".</div>
+              </div>
+              <div class="field" id="vid-mins-field" style="display:none;">
+                <label>مدة الفيديو بالدقايق (لدرايف بس)</label>
+                <input id="vid-mins" class="input ltr" type="number" min="1" max="600" placeholder="10" />
+                <div class="hint-line">درايف مش بيقول لنا مدة الفيديو، فبنحسب المشاهدة بالوقت اللي الطالب قعد فيه. الافتراضي 10 دقايق.</div>
               </div>
               <button type="submit" class="btn btn-primary btn-block">نشر الفيديو للطلاب</button>
             </form>
@@ -840,6 +852,8 @@
       </div>
       <div id="vp-stage">
         <video id="vp-video" controls playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false;"></video>
+        <div id="vp-frame-wrap" class="hidden"></div>
+        <div id="vp-mark" class="vp-mark hidden" aria-hidden="true"></div>
         <button type="button" class="vp-float" id="vp-fs" title="ملء الشاشة" aria-label="ملء الشاشة" onclick="vpToggleFullscreen()">⛶</button>
         <button type="button" class="vp-float" id="vp-gear" title="إعدادات" aria-label="إعدادات" onclick="vpToggleMenu()">⚙️</button>
         <div id="vp-menu" class="hidden">
@@ -1969,11 +1983,12 @@ const QRGen = (function () {
         <div class="card" style="display:flex; align-items:center; gap:12px;">
           <div class="qr-box-sm" onclick="openQrPrintModal('${esc(t.code)}','${esc(s.id)}')" style="cursor:pointer;">${QRGen.toSvg(qrPayload(t.code, s.id), 68)}</div>
           <div style="flex:1; min-width:0;">
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;"><strong>${esc(s.name)}</strong><span class="badge badge-info mono ltr">${esc(s.id)}</span></div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;"><strong>${esc(s.name)}</strong><span class="badge badge-info mono ltr">${esc(s.id)}</span><span class="badge ${s.paid ? 'badge-success' : 'badge-danger'}">${s.paid ? 'مدفوع ✅' : 'غير مدفوع ⛔'}</span></div>
             <div style="font-size:12px; color:var(--text-muted);">${esc(s.grade)}</div>
             <div class="ltr" style="font-size:11.5px; color:var(--text-dim);">ولي الأمر: ${esc(s.parentPhone)}</div>
             <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
               <button class="btn btn-primary btn-sm" onclick="openQrPrintModal('${esc(t.code)}','${esc(s.id)}')">🪪 الكارت والـ QR</button>
+              <button class="btn ${s.paid ? 'btn-ghost' : 'btn-success'} btn-sm" onclick="togglePaid('${esc(s.id)}')">${s.paid ? 'إيقاف الدفع' : 'تفعيل مدفوع'}</button>
               <button class="btn btn-warning btn-sm" onclick="openGradesModal('${esc(s.id)}')">🏆 الدرجات (${(s.grades || []).length})</button>
               <button class="btn btn-danger btn-sm" onclick="deleteStudent('${esc(s.id)}')">حذف</button>
             </div>
@@ -2027,7 +2042,7 @@ const QRGen = (function () {
         await opSetStudent(t.code, {
           id: newId, name: r.name, grade: r.grade, group: r.group, sessionTime: r.sessionTime,
           parentPhone: r.parentWa, parentPhoneCall: r.parentPhone, parentPhone2: r.parentPhone2, studentPhone: r.studentPhone,
-          history: [], grades: [], order: Date.now(),
+          history: [], grades: [], paid: false, order: Date.now(),
         });
         await opSetRequest(t.code, id, { status: 'accepted', studentId: newId });
         showToast('تم قبول ' + r.name + ' بكود ' + newId);
@@ -2055,7 +2070,7 @@ const QRGen = (function () {
         parentPhoneCall: (document.getElementById('stu-parent-phone') || {}).value || '',
         parentPhone2: (document.getElementById('stu-parent-phone2') || {}).value || '',
         studentPhone: (document.getElementById('stu-student-phone') || {}).value || '',
-        history: [], grades: [], order: Date.now(),
+        history: [], grades: [], paid: false, order: Date.now(),
       };
       e.target.reset();
       try {
@@ -2181,25 +2196,71 @@ const QRGen = (function () {
 
     /* ---------- الفيديوهات ---------- */
     function fillSampleMp4() { document.getElementById('vid-url').value = SAMPLE_MP4; showToast('تم وضع الرابط التجريبي', 'info'); }
+
+    /* تحديد نوع الرابط: يوتيوب / جوجل درايف / MP4 */
+    function parseVideoUrl(raw) {
+      const u = String(raw || '').trim();
+      if (!u) return null;
+      let m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+      if (m) return { kind: 'youtube', ytId: m[1], url: 'https://www.youtube.com/watch?v=' + m[1] };
+      m = u.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,})/i);
+      if (!m) m = u.match(/drive\.google\.com\/[^\s]*[?&]id=([A-Za-z0-9_-]{10,})/i);
+      if (m) return { kind: 'drive', driveId: m[1], url: 'https://drive.google.com/file/d/' + m[1] + '/view' };
+      if (/^https?:\/\//i.test(u)) return { kind: 'file', url: u };
+      return null;
+    }
+    function vidUrlChanged() {
+      const el = document.getElementById('vid-url'), f = document.getElementById('vid-mins-field');
+      if (!el || !f) return;
+      const p = parseVideoUrl(el.value);
+      f.style.display = p && p.kind === 'drive' ? '' : 'none';
+    }
+    async function togglePaid(sid) {
+      const t = getActiveTeacher();
+      const s = t.students.find((x) => x.id === sid); if (!s) return;
+      const next = !s.paid;
+      try {
+        await opPatchStudent(t.code, sid, { paid: next });
+        showToast(next ? 'تم تفعيل الطالب ✅ بقى يشوف الدروس' : 'تم إيقاف الطالب ⛔ مش هيشوف الدروس', 'info');
+      } catch (err) { showToast('تعذر الحفظ: ' + err.message, 'error'); }
+    }
     async function handleAddVideo(e) {
       e.preventDefault();
       const t = getActiveTeacher(), fi = document.getElementById('vid-file');
-      let url = document.getElementById('vid-url').value.trim();
-      if (fi.files && fi.files[0]) {
-        if (storeMode === 'cloud') {
-          showToast('الفيديو من الجهاز مش بيتشارك بين الأجهزة — استخدم رابط MP4 عشان الطلاب يشوفوه.', 'warning');
-          return;
-        }
-        url = URL.createObjectURL(fi.files[0]);
-      }
-      if (!url) return showToast('ارفع فيديو أو ضع رابط MP4.', 'warning');
+      const rawUrl = document.getElementById('vid-url').value.trim();
+      const file = fi.files && fi.files[0];
+      if (!rawUrl && !file) return showToast('حط رابط فيديو (يوتيوب أو Google Drive أو MP4) الأول.', 'warning');
       const v = {
         id: 'VID-' + Date.now(),
         title: document.getElementById('vid-title').value.trim(),
         desc: document.getElementById('vid-desc').value.trim() || 'فيديو شرح',
-        url, order: Date.now(),
+        order: Date.now(),
+        kind: 'file',
       };
+      if (rawUrl) {
+        const info = parseVideoUrl(rawUrl);
+        if (!info) return showToast('الرابط مش مفهوم. الصق رابط YouTube أو Google Drive أو رابط مباشر بيبدأ بـ https', 'error');
+        v.kind = info.kind;
+        v.url = info.url;
+        if (info.kind === 'youtube') v.ytId = info.ytId;
+        if (info.kind === 'drive') {
+          v.driveId = info.driveId;
+          const mins = Number(document.getElementById('vid-mins').value || 0);
+          v.mins = mins > 0 ? Math.min(600, Math.round(mins)) : 10;
+          const probe = new Image();
+          probe.onerror = () => showToast('مش قادرين نتأكد إن الفيديو متاح للطلاب — اتأكد إنه متشير "أي حد عنده الرابط".', 'warning');
+          probe.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(info.driveId) + '&sz=w200';
+        }
+      } else {
+        if (storeMode === 'cloud') {
+          showToast('الفيديو من الجهاز مش بيتشارك بين الأجهزة — استخدم رابط من يوتيوب أو درايف أو MP4 عشان الطلاب يشوفوه.', 'warning');
+          return;
+        }
+        v.url = URL.createObjectURL(file);
+      }
       e.target.reset();
+      const minsField = document.getElementById('vid-mins-field');
+      if (minsField) minsField.style.display = 'none';
       try { await opSetVideo(t.code, v); showToast('تم نشر الفيديو!'); }
       catch (err) { showToast('تعذر الحفظ: ' + err.message, 'error'); }
     }
@@ -2209,7 +2270,7 @@ const QRGen = (function () {
       wrap.innerHTML = t.videos.map((v) => {
         const done = t.students.filter((s) => v.progress && v.progress[s.id] && v.progress[s.id].completed).length;
         return `<div class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px;">
-          <div><strong>${esc(v.title)}</strong><div style="font-size:12px;color:var(--text-muted);">${esc(v.desc)}</div><span class="badge badge-success" style="margin-top:8px;">✅ أتم المشاهدة: ${done} / ${t.students.length}</span></div>
+          <div><strong>${esc(v.title)}</strong> <span class="badge badge-info">${v.kind === 'youtube' ? 'YouTube' : v.kind === 'drive' ? 'Drive' : 'MP4'}</span><div style="font-size:12px;color:var(--text-muted);">${esc(v.desc)}</div><span class="badge badge-success" style="margin-top:8px;">✅ أتم المشاهدة: ${done} / ${t.students.length}</span></div>
           <div style="display:flex; gap:6px;"><button class="btn btn-primary btn-sm" onclick="openWatchReport('${esc(v.id)}')">📊 تقرير المشاهدة</button><button class="btn btn-danger btn-sm" onclick="deleteVideo('${esc(v.id)}')">حذف</button></div>
         </div>`;
       }).join('');
@@ -2323,39 +2384,122 @@ const QRGen = (function () {
       document.getElementById('s-grades-list').innerHTML = (s.grades || []).length
         ? s.grades.map((g) => `<div class="card-soft" style="display:flex;justify-content:space-between;"><strong>${esc(g.exam)}</strong><span class="badge badge-info ltr">${esc(g.score)}</span></div>`).join('')
         : `<div class="card-soft" style="text-align:center;color:var(--text-muted);">لا توجد درجات بعد.</div>`;
-      document.getElementById('s-videos-list').innerHTML = t.videos.length ? t.videos.map((v) => {
+      const paid = s.paid !== false;
+      const paidNote = paid ? '' : `<div class="card" style="border-color:var(--warn-soft);"><strong>⛔ حسابك لسه مش متفعل</strong><div style="font-size:12.5px;color:var(--text-muted);margin-top:6px;">كلم المدرس عشان يفعّل اشتراكك، وبعدها تقدر تشوف كل الدروس والفيديوهات.</div></div>`;
+      document.getElementById('s-videos-list').innerHTML = paidNote + (t.videos.length ? t.videos.map((v) => {
         const rec = v.progress && v.progress[s.id];
         const b = rec && rec.completed ? `<span class="badge badge-success">✅ مكتمل</span>` : rec && rec.percent > 0 ? `<span class="badge badge-warning">⏳ ${rec.percent}%</span>` : `<span class="badge badge-danger">لم تشاهد بعد</span>`;
-        return `<div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;"><div><strong>${esc(v.title)}</strong><div style="font-size:12px;color:var(--text-muted);">${esc(v.desc)}</div><div style="margin-top:8px;">${b}</div></div><button class="btn btn-primary" onclick="openStudentVideoPlayer('${esc(v.id)}')">▶ مشاهدة الفيديو</button></div>`;
-      }).join('') : `<div class="card" style="text-align:center;color:var(--text-muted);">لا توجد فيديوهات بعد.</div>`;
+        return `<div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;"><div><strong>${esc(v.title)}</strong><div style="font-size:12px;color:var(--text-muted);">${esc(v.desc)}</div><div style="margin-top:8px;">${b}</div></div><button class="btn btn-primary" onclick="openStudentVideoPlayer('${esc(v.id)}')"${paid ? '' : ' disabled'}>▶ مشاهدة الفيديو</button></div>`;
+      }).join('') : `<div class="card" style="text-align:center;color:var(--text-muted);">لا توجد فيديوهات بعد.</div>`);
     }
 
     const vpEl = document.getElementById('vp-video');
-    let playerState = { teacherCode: null, studentId: null, videoId: null, maxWatched: 0 };
+    const vpStage = document.getElementById('vp-stage');
+    const vpWrap = document.getElementById('vp-frame-wrap');
+    let playerState = { teacherCode: null, studentId: null, videoId: null, maxWatched: 0, kind: 'file', targetSecs: 0 };
     let lastProgressWrite = 0;
+    let vpYt = null, vpDriveTimer = null, vpMarkTimer = null, vpDriveSecs = 0, vpMode = 'file', vpPollTimer = null;
 
+    /* ---------- أنواع الفيديو: YouTube / Google Drive / MP4 ---------- */
+    function vpKindOf(v) {
+      if (!v) return 'file';
+      if (v.kind) return v.kind;
+      if (v.ytId) return 'youtube';
+      if (v.driveId) return 'drive';
+      return 'file';
+    }
+    function vpDurationSecs() {
+      if (vpMode === 'youtube' && vpYt && vpYt.getDuration) { const d = vpYt.getDuration(); return d && !isNaN(d) ? d : 0; }
+      if (vpMode === 'drive') return playerState.targetSecs || 0;
+      return vpEl.duration && !isNaN(vpEl.duration) ? vpEl.duration : 0;
+    }
+    function vpCurrentSecs() {
+      if (vpMode === 'youtube' && vpYt && vpYt.getCurrentTime) return vpYt.getCurrentTime() || 0;
+      if (vpMode === 'drive') return vpDriveSecs;
+      return vpEl.currentTime || 0;
+    }
+    function vpSetRate(rate) {
+      vpSpeed = rate || 1;
+      try {
+        if (vpMode === 'youtube' && vpYt && vpYt.setPlaybackRate) vpYt.setPlaybackRate(vpSpeed);
+        else if (vpMode !== 'drive') vpEl.playbackRate = vpSpeed;
+      } catch (e) {}
+      vpBuildMenu();
+    }
+
+    /* ---------- العلامة المائية المتحركة ---------- */
+    function vpStartMark(name, code) {
+      const el = document.getElementById('vp-mark');
+      if (!el) return;
+      el.textContent = `${name} • ${code}`;
+      el.classList.remove('hidden');
+      const move = () => {
+        const st = vpStage || {};
+        const w = st.clientWidth || 320, h = st.clientHeight || 220;
+        const mw = el.offsetWidth || 150, mh = el.offsetHeight || 26;
+        const x = 8 + Math.round(Math.random() * Math.max(1, w - mw - 16));
+        const y = 8 + Math.round(Math.random() * Math.max(1, h - mh - 64));
+        el.style.left = x + 'px'; el.style.top = y + 'px';
+      };
+      move();
+      clearInterval(vpMarkTimer);
+      vpMarkTimer = setInterval(move, 30000);
+    }
+    function vpStopMark() {
+      clearInterval(vpMarkTimer); vpMarkTimer = null;
+      const el = document.getElementById('vp-mark');
+      if (el) el.classList.add('hidden');
+    }
+
+    /* ---------- بوابة الطالب: لازم طالب مسجل ومتفعل ---------- */
+    function studentCanWatch(t, s) {
+      return Boolean(session && session.role === 'student' && t && s
+        && session.teacherCode === t.code && session.studentId === s.id);
+    }
     function openStudentVideoPlayer(vidId) {
+      if (!session || session.role !== 'student') return showToast('الفيديوهات للطلاب المسجلين بس.', 'warning');
       const t = db.teachers[session.teacherCode];
       const s = t && t.students.find((x) => x.id === session.studentId);
       const v = t && t.videos.find((x) => x.id === vidId);
-      if (!s || !v) return;
-      playerState = { teacherCode: t.code, studentId: s.id, videoId: v.id, maxWatched: 0 };
+      if (!studentCanWatch(t, s)) return showToast('مش مسموح تفتح الفيديو ده.', 'error');
+      if (s.paid === false) return showToast('⛔ حسابك لسه مش متفعل — كلم المدرس عشان يفعّل اشتراكك.', 'warning');
+      if (!v) return;
+      playerState = {
+        teacherCode: t.code, studentId: s.id, videoId: v.id, maxWatched: 0,
+        kind: vpKindOf(v), targetSecs: Math.max(60, Number(v.mins || 10) * 60),
+      };
       const rec = v.progress && v.progress[s.id], pct = rec ? rec.percent : 0;
       document.getElementById('vp-title').textContent = v.title;
       document.getElementById('vp-percent').textContent = `${pct}%`;
       document.getElementById('vp-bar').style.width = `${pct}%`;
       document.getElementById('vp-status').textContent = rec && rec.completed ? '✅ مكتمل — أتممت المشاهدة' : 'يجب مشاهدة الفيديو للنهاية لاحتسابه مكتملًا';
       document.getElementById('vp-status').style.color = rec && rec.completed ? 'var(--ok-soft)' : 'var(--warn-soft)';
-      vpSetSource(v.url); openModal('modal-video-player');
+      openModal('modal-video-player');
+      vpStartMark(s.name, s.id);
+      vpLoad(v);
     }
     function closeVideoPlayer() {
-      vpEl.pause();
-      vpDestroyHls();
       persistVideoProgress(false, true);
+      vpTeardown();
       closeModal('modal-video-player');
       renderStudentAll();
     }
+    function vpTeardown() {
+      try { vpEl.pause(); } catch (e) {}
+      vpDestroyHls();
+      vpStopMark();
+      clearInterval(vpDriveTimer); vpDriveTimer = null;
+      clearInterval(vpPollTimer); vpPollTimer = null;
+      if (vpYt && vpYt.destroy) { try { vpYt.destroy(); } catch (e) {} }
+      vpYt = null;
+      vpWrap.innerHTML = '';
+      vpWrap.classList.add('hidden');
+      vpStage.classList.remove('frame-mode');
+      vpEl.classList.remove('hidden');
+      try { vpEl.removeAttribute('src'); vpEl.load(); } catch (e) {}
+    }
     vpEl.addEventListener('seeking', () => {
+      if (vpMode !== 'file') return;
       if (vpEl.currentTime > playerState.maxWatched + 1.5) { vpEl.currentTime = playerState.maxWatched; showToast('غير مسموح بتقديم الفيديو للأمام!', 'warning'); }
     });
     function persistVideoProgress(forceComplete = false, force = false) {
@@ -2363,7 +2507,7 @@ const QRGen = (function () {
       const v = t.videos.find((x) => x.id === playerState.videoId); if (!v) return;
       v.progress = v.progress || {};
       const prev = v.progress[playerState.studentId];
-      const dur = vpEl.duration && !isNaN(vpEl.duration) ? vpEl.duration : 0;
+      const dur = vpDurationSecs();
       const livePct = dur ? Math.min(100, Math.round((playerState.maxWatched / dur) * 100)) : 0;
       const completed = Boolean(forceComplete || (prev && prev.completed) || livePct >= 98);
       const savedPct = Math.max((prev && prev.percent) || 0, completed ? 100 : livePct);
@@ -2376,7 +2520,7 @@ const QRGen = (function () {
       document.getElementById('vp-bar').style.width = `${savedPct}%`;
       if (completed) { document.getElementById('vp-status').textContent = '✅ مكتمل — تم التسجيل في تقرير المدرس'; document.getElementById('vp-status').style.color = 'var(--ok-soft)'; }
       const now = Date.now();
-      if (!force && !forceComplete && now - lastProgressWrite < 5000) return;   // مش بنكتب في Firestore كل ربع ثانية
+      if (!force && !forceComplete && now - lastProgressWrite < 5000) return;
       lastProgressWrite = now;
       opSetProgress(t.code, v.id, playerState.studentId, rec).catch(() => {});
     }
@@ -2385,7 +2529,7 @@ const QRGen = (function () {
     vpEl.addEventListener('ended', () => { persistVideoProgress(true, true); showToast('أحسنت! تم احتساب الفيديو "مكتمل ✅".'); });
 
     /* ============================================================
-       مشغل الفيديو: ملء الشاشة + إعدادات (سرعة/جودة) + منع التنزيل
+       مشغل الفيديو: YouTube + Drive + MP4 (ملء الشاشة، السرعة، النهاية)
        ============================================================ */
     let vpHls = null, vpIsHls = false, vpLevels = [], vpQuality = 'auto', vpSpeed = 1;
     const VP_HLS_CDN = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
@@ -2404,6 +2548,21 @@ const QRGen = (function () {
         document.head.appendChild(sc);
       });
     }
+    function vpLoadYtApi() {
+      return new Promise((resolve, reject) => {
+        if (window.YT && window.YT.Player) return resolve(window.YT);
+        const prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function () { if (typeof prev === 'function') { try { prev(); } catch (e) {} } resolve(window.YT); };
+        if (!document.querySelector('script[data-ytapi]')) {
+          const sc = document.createElement('script');
+          sc.src = 'https://www.youtube.com/iframe_api';
+          sc.setAttribute('data-ytapi', '1');
+          sc.onerror = () => reject(new Error('yt api failed'));
+          document.head.appendChild(sc);
+        }
+        setTimeout(() => { if (window.YT && window.YT.Player) resolve(window.YT); }, 9000);
+      });
+    }
     function vpBuildMenu() {
       const speedWrap = document.getElementById('vp-speed-chips');
       const qualWrap = document.getElementById('vp-quality-chips');
@@ -2411,8 +2570,17 @@ const QRGen = (function () {
       if (!speedWrap || !qualWrap) return;
       speedWrap.innerHTML = [0.75, 1, 1.25, 1.5, 2].map((v) =>
         `<button type="button" class="vp-chip${v === vpSpeed ? ' on' : ''}" data-speed="${v}">${v}×</button>`).join('');
+      if (vpMode === 'drive') {
+        qualWrap.innerHTML = `<button type="button" class="vp-chip" disabled>تلقائي</button>`;
+        if (note) { note.textContent = 'جوجل درايف مش بيسمح بالتحكم في الجودة أو السرعة من برّه.'; note.style.color = 'var(--warn-soft)'; }
+        return;
+      }
+      if (vpMode === 'youtube') {
+        qualWrap.innerHTML = `<button type="button" class="vp-chip on" disabled>تلقائي (يوتيوب)</button>`;
+        if (note) { note.textContent = 'يوتيوب بيختار الجودة لوحده حسب سرعة النت.'; note.style.color = 'var(--accent-soft)'; }
+        return;
+      }
       const avail = vpLevels.map((l) => l && l.height).filter(Boolean).sort((a, b) => b - a);
-      /* لو المصدر HLS بنعرض الجودات الحقيقية اللي فيه، ولو MP4 بنعرض القايمة القياسية معطلة */
       const heights = avail.length ? avail : [144, 240, 360, 480, 720];
       const chips = [`<button type="button" class="vp-chip${vpQuality === 'auto' ? ' on' : ''}" data-q="auto"${avail.length ? '' : ' disabled'}>تلقائي</button>`];
       heights.forEach((h) => {
@@ -2420,9 +2588,11 @@ const QRGen = (function () {
         chips.push(`<button type="button" class="vp-chip${String(vpQuality) === String(h) ? ' on' : ''}" data-q="${h}"${has ? '' : ' disabled'}>${h}p</button>`);
       });
       qualWrap.innerHTML = chips.join('');
-      if (!vpIsHls) { note.textContent = 'الفيديو ده مش متعدد الجودات'; note.style.color = 'var(--warn-soft)'; }
-      else if (!avail.length) { note.textContent = 'الجودة بتتظبط تلقائيًا من المتصفح.'; note.style.color = 'var(--accent-soft)'; }
-      else { note.textContent = ''; }
+      if (note) {
+        if (!vpIsHls) { note.textContent = 'الفيديو ده مش متعدد الجودات'; note.style.color = 'var(--warn-soft)'; }
+        else if (!avail.length) { note.textContent = 'الجودة بتتظبط تلقائيًا من المتصفح.'; note.style.color = 'var(--accent-soft)'; }
+        else { note.textContent = ''; }
+      }
     }
     function vpToggleMenu() {
       const m = document.getElementById('vp-menu');
@@ -2442,13 +2612,80 @@ const QRGen = (function () {
         if (stage.requestFullscreen) { await stage.requestFullscreen(); return; }
         if (stage.webkitRequestFullscreen) { stage.webkitRequestFullscreen(); return; }
       } catch (e) {}
-      if (vpEl.webkitEnterFullscreen) { vpEl.webkitEnterFullscreen(); return; }   /* iPhone */
+      if (vpEl.webkitEnterFullscreen) { vpEl.webkitEnterFullscreen(); return; }
       showToast('المتصفح ده مش بيدعم ملء الشاشة', 'warning');
     }
-    async function vpSetSource(url) {
+    function vpLoad(v) {
+      const kind = vpKindOf(v);
+      vpMode = kind;
       vpDestroyHls();
+      vpSetSource_clear();
+      vpBuildMenu();
+      if (kind === 'youtube') return vpPlayYoutube(v);
+      if (kind === 'drive') return vpPlayDrive(v);
+      return vpPlayFile(v.url);
+    }
+    function vpSetSource_clear() {
+      clearInterval(vpPollTimer); vpPollTimer = null;
+      clearInterval(vpDriveTimer); vpDriveTimer = null;
+      vpDriveSecs = 0;
+      if (vpYt && vpYt.destroy) { try { vpYt.destroy(); } catch (e) {} }
+      vpYt = null;
+      vpWrap.innerHTML = '';
+      vpWrap.classList.add('hidden');
+      vpStage.classList.remove('frame-mode');
+      vpEl.classList.remove('hidden');
+    }
+    async function vpPlayYoutube(v) {
+      vpEl.classList.add('hidden');
+      vpStage.classList.add('frame-mode');
+      vpWrap.classList.remove('hidden');
+      vpWrap.innerHTML = `<div id="vp-yt-host" style="width:100%;height:100%;"></div>`;
+      try { await vpLoadYtApi(); } catch (e) {}
+      if (!window.YT || !window.YT.Player) { showToast('يوتيوب مش محمّل — جرّب تحديث الصفحة', 'error'); return; }
+      const id = v.ytId || (String(v.url).match(/[A-Za-z0-9_-]{11}/) || [])[0];
+      vpYt = new window.YT.Player('vp-yt-host', {
+        videoId: id,
+        playerVars: { rel: 0, playsinline: 1, modestbranding: 1, fs: 1, origin: location.origin },
+        events: {
+          onReady: (ev) => { try { ev.target.setPlaybackRate(vpSpeed); } catch (e) {} vpBuildMenu(); },
+          onStateChange: (ev) => {
+            if (ev.data === 0) { playerState.maxWatched = Math.max(playerState.maxWatched, vpDurationSecs()); persistVideoProgress(true, true); showToast('أحسنت! تم احتساب الفيديو "مكتمل ✅".'); }
+          },
+          onError: () => showToast('الفيديو مش راضي يشتغل — اتأكد إنه مش خاص (Private) وإن التضمين مسموح', 'error'),
+        },
+      });
+      clearInterval(vpPollTimer);
+      vpPollTimer = setInterval(() => {
+        if (!vpYt || !vpYt.getCurrentTime) return;
+        const cur = vpYt.getCurrentTime() || 0;
+        if (cur > playerState.maxWatched) { playerState.maxWatched = cur; persistVideoProgress(false); }
+      }, 2000);
+    }
+    function vpPlayDrive(v) {
+      vpEl.classList.add('hidden');
+      vpStage.classList.add('frame-mode');
+      vpWrap.classList.remove('hidden');
+      const id = v.driveId || (String(v.url).match(/[A-Za-z0-9_-]{20,}/) || [])[0];
+      vpWrap.innerHTML = `<iframe src="https://drive.google.com/file/d/${esc(id)}/preview" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe>`;
+      vpDriveSecs = 0;
+      clearInterval(vpDriveTimer);
+      vpDriveTimer = setInterval(() => {
+        if (document.hidden) return;
+        vpDriveSecs += 1;
+        if (vpDriveSecs > playerState.maxWatched) playerState.maxWatched = vpDriveSecs;
+        persistVideoProgress(false);
+        const tt = db.teachers[playerState.teacherCode];
+        const vv = tt && tt.videos.find((x) => x.id === playerState.videoId);
+        const doneRec = vv && vv.progress ? vv.progress[playerState.studentId] : null;
+        if (playerState.targetSecs && vpDriveSecs >= playerState.targetSecs && !(doneRec && doneRec.completed)) {
+          persistVideoProgress(true, true);
+          showToast('أحسنت! تم احتساب الفيديو "مكتمل ✅".');
+        }
+      }, 1000);
+    }
+    async function vpPlayFile(url) {
       vpIsHls = /\.m3u8(\?|#|$)/i.test(String(url || ''));
-      const nativeHls = Boolean(vpEl.canPlayType && vpEl.canPlayType('application/vnd.apple.mpegurl'));
       const mseOk = Boolean(window.MediaSource && window.MediaSource.isTypeSupported && window.MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E,mp4a.40.2"'));
       vpEl.playbackRate = vpSpeed;
       vpBuildMenu();
@@ -2457,16 +2694,14 @@ const QRGen = (function () {
         if (window.Hls && window.Hls.isSupported()) {
           vpHls = new window.Hls({ startLevel: -1 });
           vpHls.on(window.Hls.Events.MANIFEST_PARSED, () => { vpLevels = vpHls.levels || []; vpBuildMenu(); });
-          vpHls.on(window.Hls.Events.ERROR, (ev, data) => {
-            if (data && data.fatal) { showToast('الفيديو مش راضي يشتغل — جرّب تاني', 'error'); }
-          });
+          vpHls.on(window.Hls.Events.ERROR, (ev, data) => { if (data && data.fatal) showToast('الفيديو مش راضي يشتغل — جرّب تاني', 'error'); });
           vpHls.attachMedia(vpEl);
           vpHls.loadSource(url);
           vpEl.load();
           return;
         }
       }
-      vpEl.src = url;          /* MP4 عادي أو HLS أصلي (Safari/iPhone) */
+      vpEl.src = url;
       vpEl.load();
     }
     (function () {
@@ -2474,9 +2709,7 @@ const QRGen = (function () {
       const ql = document.getElementById('vp-quality-chips');
       if (sp) sp.addEventListener('click', (e) => {
         const b = e.target.closest('[data-speed]'); if (!b) return;
-        vpSpeed = parseFloat(b.dataset.speed) || 1;
-        vpEl.playbackRate = vpSpeed;
-        vpBuildMenu();
+        vpSetRate(parseFloat(b.dataset.speed) || 1);
       });
       if (ql) ql.addEventListener('click', (e) => {
         const b = e.target.closest('[data-q]'); if (!b || b.disabled) return;

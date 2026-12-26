@@ -629,8 +629,7 @@
             <h2 style="font-size:16px; font-weight:900; margin-bottom:10px;">➕ إضافة طالب جديد</h2>
             <form id="form-add-student" onsubmit="handleAddStudent(event)">
               <div class="field"><label>اسم الطالب بالكامل</label><input id="stu-name" class="input" required placeholder="مثال: أحمد مصطفى كامل" /></div>
-              <div class="field"><label>كود الطالب (يتولّد تلقائيًا لو سيبته فاضي)</label><input id="stu-code" class="input ltr mono" placeholder="ST105" style="text-transform:uppercase;" /></div>
-              <div class="field"><label>رقم تليفون ولي الأمر (للرن)</label><input id="stu-parent-phone" class="input ltr" type="tel" placeholder="01xxxxxxxxx" /></div>
+              <div class="field"><label>رقم تليفون ولي الأمر</label><input id="stu-parent-phone" class="input ltr" type="tel" placeholder="01xxxxxxxxx" /></div>
               <div class="field"><label>رقم واتساب ولي الأمر</label><input id="stu-parent" class="input ltr" type="tel" required placeholder="01012345678" /></div>
               <div class="field"><label>رقم إضافي لولي الأمر</label><input id="stu-parent-phone2" class="input ltr" type="tel" placeholder="01xxxxxxxxx" /></div>
               <div class="field"><label>رقم الطالب</label><input id="stu-student-phone" class="input ltr" type="tel" placeholder="01xxxxxxxxx" /></div>
@@ -1930,9 +1929,10 @@ const QRGen = (function () {
     async function handleAddStudent(e) {
       e.preventDefault();
       const t = getActiveTeacher();
-      let id = cleanCode(document.getElementById('stu-code').value);
-      if (!id) { id = genStudentCode(t.students.map((s) => s.id)); }
-      if (t.students.some((s) => s.id === id)) return showToast('كود الطالب مستخدم بالفعل', 'error');
+      /* الكود بيتولّد تلقائيًا دايمًا (ST-XXXX) ومفيش خانة لإدخاله */
+      let id = genStudentCode(t.students.map((s) => s.id));
+      let guard = 0;
+      while (t.students.some((s) => s.id === id) && guard++ < 40) id = genStudentCode(t.students.map((s) => s.id));
       const stu = {
         id,
         name: document.getElementById('stu-name').value.trim(),
@@ -1946,8 +1946,18 @@ const QRGen = (function () {
         history: [], grades: [], order: Date.now(),
       };
       e.target.reset();
-      try { await opSetStudent(t.code, stu); showToast(`تم إضافة الطالب بكود: ${id}`); }
-      catch (err) { showToast('تعذر الحفظ: ' + err.message, 'error'); }
+      try {
+        await opSetStudent(t.code, stu);
+        showToast(`تم إضافة الطالب بكود: ${id}`);
+        showStudentCardWhenReady(t.code, id);   /* الكارت بيظهر بعد الإضافة بالكود الجديد */
+      } catch (err) { showToast('تعذر الحفظ: ' + err.message, 'error'); }
+    }
+    function showStudentCardWhenReady(tc, sid, tries) {
+      tries = tries || 0;
+      const t = db.teachers[tc];
+      const s = t && t.students.find((x) => x.id === sid);
+      if (s) { openQrPrintModal(tc, sid); return; }
+      if (tries < 15) setTimeout(() => showStudentCardWhenReady(tc, sid, tries + 1), 400);
     }
     function deleteStudent(id) {
       const t = getActiveTeacher();
